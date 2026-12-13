@@ -1,5 +1,68 @@
 <div class="universe" aria-hidden="true">
   <canvas id="space"></canvas>
+  <script is:inline>
+    // Restore this tab's last scene before the browser starts the WebGL module.
+    (function resume() {
+      let frame;
+      try {
+        const data = sessionStorage.getItem("flight:frame");
+        if (!data) return;
+        sessionStorage.removeItem("flight:frame");
+        frame = JSON.parse(data);
+      } catch {
+        return;
+      }
+      if (
+        performance.getEntriesByType("navigation")[0]?.type !== "reload" ||
+        !Number.isFinite(frame?.at) ||
+        Date.now() - frame.at > 15000 ||
+        frame.width !== innerWidth ||
+        frame.height !== innerHeight ||
+        !Number.isFinite(frame.time) ||
+        !Number.isFinite(frame.scrollY) ||
+        typeof frame.image !== "string" ||
+        !frame.image.startsWith("data:image/jpeg;base64,")
+      ) return;
+
+      const still = new Image();
+      still.alt = "";
+      still.id = "last-frame";
+      still.decoding = "sync";
+      still.dataset.time = frame.time;
+      still.dataset.scroll = frame.scrollY;
+      still.src = frame.image;
+      document.getElementById("space").before(still);
+      const root = document.documentElement;
+      if (frame.touched) root.classList.add("touched");
+
+      // Show the copy immediately only if its fonts and scroll position match.
+      // Otherwise the renderer positions it after native scroll restoration.
+      requestAnimationFrame(() => {
+        if (
+          !still.isConnected ||
+          !root.classList.contains("preparing") ||
+          scrollY !== frame.scrollY ||
+          frame.motion !== "on" ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          !document.getElementById("contact-title") ||
+          !document.fonts.check('805 60px "Archivo Variable"') ||
+          !document.fonts.check('17px "Outfit Variable"')
+        ) return;
+
+        const launch = document.querySelector(".launch");
+        const work = document.querySelector("#experience .work");
+        const contact = document.querySelector(".contact-copy");
+        launch.style.transform = "translateY(" + Number(frame.rise) + "px)";
+        launch.style.opacity = Number(frame.intro);
+        work.style.setProperty("--flight-top", Number(frame.clip) + "px");
+        work.style.opacity = Number(frame.work);
+        contact.style.setProperty("--descent-y", Number(frame.descent) + "px");
+        contact.style.setProperty("--descent-a", Number(frame.arrival));
+        document.getElementById("site-header").classList.toggle("scrolled", scrollY > 24);
+        root.classList.add("resuming");
+      });
+    })();
+  </script>
 </div>
 <div class="instruments">
   <button
@@ -58,7 +121,7 @@
     </svg>
   </button>
 </div>
-<div class="tools">
+<div class="tools" inert>
   <button type="button" id="motion" aria-pressed="true" title="Pause motion" aria-label="Motion">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
       <path class="pause" d="M5 4h4.6v16H5zm9.4 0H19v16h-4.6z" />
@@ -268,7 +331,7 @@
     text-transform: uppercase;
     text-shadow: 0 1px 5px #040915;
   }
-  :global(html.flying) .tools {
+  :global(html:is(.flying, .resuming)) .tools {
     display: flex;
   }
   .tools button[hidden] {

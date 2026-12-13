@@ -31,7 +31,15 @@ const socialImage = new URL("/flight/social.jpg", Astro.site);
       const page = document.documentElement;
       page.classList.replace("simple", "preparing");
       addEventListener("load", () => {
-        if (!page.dataset.motion) page.classList.replace("preparing", "simple");
+        if (page.dataset.motion) return;
+        if (page.classList.contains("resuming")) {
+          for (const element of document.querySelectorAll(".launch,.contact-copy,#experience .work")) {
+            element.removeAttribute("style");
+          }
+          page.classList.remove("resuming");
+        }
+        document.getElementById("last-frame")?.remove();
+        page.classList.replace("preparing", "simple");
       });
     </script>
     {[archivo, outfit, plex].map((href) => (

@@ -1,6 +1,6 @@
 /* Reserve the final layout while the browser restores scroll and loads fonts.
    The still compositions are for the non-WebGL layout only. */
-html.preparing :is(.site-header, main) {
+html.preparing:not(.resuming) :is(.site-header, main) {
   visibility: hidden;
 }
 /* The browser must not use a parallax-transformed element as its scroll anchor. */
@@ -10,6 +10,13 @@ html.preparing :is(.site-header, main) {
 }
 html:not(.flying) #space {
   opacity: 0;
+}
+.universe > img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
 }
 html:not(.flying) .instruments {
   display: none;

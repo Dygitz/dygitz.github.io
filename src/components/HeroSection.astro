@@ -171,7 +171,7 @@ import { contact } from "../data/contact";
     letter-spacing: 0.085em;
     text-shadow: 0 1px 9px #000;
   }
-  :global(.flying:not(.touched)) .invite {
+  :global(html:is(.flying, .resuming):not(.touched)) .invite {
     display: flex;
   }
   :global(.site-header.scrolled ~ main) :is(.invite, .explore, .home-socials) {

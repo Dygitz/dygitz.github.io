@@ -10,6 +10,7 @@ import { makeGlobe } from "./globe";
 import { clamp, damp, enamel, makeGlow, smooth } from "./geometry";
 import { handleDrag, navigation } from "./controls";
 import { scrollPosition } from "./journey";
+import { releaseFrame, saveFrame } from "./reload";
 import { chapters, locations, measureCamera, measurePath, readPath, type Place } from "./route";
 import { makeMusic } from "./music";
 import { makeSurface } from "./surface";
@@ -41,6 +42,7 @@ async function waitForLayout() {
 }
 
 export async function boot() {
+  const canvas = document.querySelector<HTMLCanvasElement>("#space")!;
   let moving = false;
   const navigationState = navigation(() => moving && root.classList.contains("flying"));
   button("motion").addEventListener("click", toggleMotion);
@@ -54,17 +56,21 @@ export async function boot() {
     );
     button("motion").title = value ? "Pause motion" : "Resume motion";
   });
-  const canvas = document.querySelector<HTMLCanvasElement>("#space")!;
-  function showStill() {
-    navigationState.stop();
-    switchLayout(true);
-    root.classList.remove("preparing");
+  function clearPosition() {
+    document.getElementById("last-frame")?.remove();
+    root.classList.remove("resuming");
     for (const element of document.querySelectorAll<HTMLElement>(
       ".launch,.contact-copy,#experience .work",
     )) {
       element.removeAttribute("style");
       element.classList.remove("approaching", "departed");
     }
+  }
+  function showStill() {
+    navigationState.stop();
+    clearPosition();
+    switchLayout(true);
+    root.classList.remove("preparing");
   }
   try {
     const gl = canvas.getContext("webgl2", {
@@ -74,6 +80,7 @@ export async function boot() {
     });
     if (!gl) {
       // Restore directly into the shorter document on a still-only visit.
+      clearPosition();
       root.classList.add("simple");
       await waitForLayout();
       root.classList.remove("preparing");
@@ -173,7 +180,12 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
 
   // Keep the text in its final position even if the reader scrolls while
   // WebGL loads. The render loop takes over with the same parallax math.
-  function position() {
+  function position(event?: Event) {
+    const still = document.getElementById("last-frame");
+    if (still) {
+      if (event?.type === "resize" || scrollY !== Number(still.dataset.scroll)) still.remove();
+      else time = Number(still.dataset.time);
+    }
     measure();
     positionCopy(readPath(scrollY, stops), root.dataset.motion === "on");
   }
@@ -191,6 +203,7 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
   const sky = makeSky(noise, renderer.domElement);
   const surface = makeSurface(renderer);
   const music = makeMusic(renderer.domElement);
+  document.querySelector<HTMLElement>(".tools")!.inert = false;
   const earth = makeGlobe(map, kit);
   const probe = makeProbe(stage);
   const path = makeFlightPath(stage);
@@ -227,7 +240,7 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
     invalidate,
   );
 
-  function draw(now: number) {
+  function draw(now: number, snapshot = false) {
     token = 0;
     if (document.hidden || renderer.getContext().isContextLost()) return;
     if (resized) measure();
@@ -282,15 +295,22 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
     renderer.render(stage.world, stage.camera);
     surface.present();
     if (opening) {
-      root.classList.remove("simple");
+      root.classList.remove("simple", "resuming");
       root.classList.add("flying");
+      releaseFrame(canvas);
       resize();
     }
-    if (moving) invalidate();
+    if (moving && !snapshot) invalidate();
   }
   canvas.addEventListener("webglcontextrestored", () => {
     switchLayout(false);
     resize();
+  });
+  window.addEventListener("pagehide", (event) => {
+    if (event.persisted || document.hidden || !root.classList.contains("flying")) return;
+    // Draw once for readback without preserving a GPU buffer on every frame.
+    draw(previous, true);
+    saveFrame(canvas, time);
   });
   new ResizeObserver(resize).observe(document.body);
   window.addEventListener("resize", resize);
