@@ -161,6 +161,11 @@ a:hover .circle {
     font-size: clamp(2.6rem, 10.8vw, 4.8rem);
   }
 }
+@media (max-width: 760px) and (orientation: landscape) {
+  .section-title {
+    font-size: 6.65vw;
+  }
+}
 @media (max-height: 570px) and (orientation: landscape) {
   :root {
     --bottom: 0.05rem;
@@ -181,7 +186,7 @@ a:hover .circle {
     --header-height: min(14svh, 3.52rem);
   }
   .section-title {
-    font-size: clamp(2.22rem, 9.6svh, 3rem);
+    font-size: min(7.3vw, clamp(2.22rem, 9.6svh, 3rem));
   }
 }
 main :is(section, footer, article)[tabindex="-1"]:focus {

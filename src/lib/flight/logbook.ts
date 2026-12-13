@@ -1,4 +1,4 @@
-import { locate, locations, type Place } from "./route";
+import { locate, locations } from "./route";
 
 // Keyboard, pointer, and natural scroll all steer the same waypoint.
 export function makeLogbook(invalidate: () => void) {
@@ -8,7 +8,7 @@ export function makeLogbook(invalidate: () => void) {
     lastY = 0;
   let point = locations.Waterloo;
   document.addEventListener("visit-job", (event) => {
-    const detail = (event as CustomEvent<{ index: number; point: Place }>).detail;
+    const detail = (event as CustomEvent<{ index: number }>).detail;
     chosen = detail.index;
     lastY = scrollY;
     invalidate();
