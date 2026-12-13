@@ -72,6 +72,12 @@ export function track(keys: Keys, progress: number) {
   );
 }
 
+// The pilot and pad share a final scale. Leave room for the contact links
+// above and the footer below on narrow and short screens.
+export function landingSize(aspect: number, height: number) {
+  return Math.min(0.068, 0.137 * aspect, 0.054 + Math.max(0, height - 400) * 0.00007);
+}
+
 export function measureCamera(p: number) {
   return {
     distance: track(

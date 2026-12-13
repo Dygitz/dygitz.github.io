@@ -154,7 +154,7 @@ export function navigation(enabled: () => boolean) {
     "pointerdown",
     (event) => {
       const which = event.target as Element;
-      if (which.closest("#playback,#sound")) return;
+      if (which.closest("#playback,#music")) return;
       stop();
     },
     { passive: true },

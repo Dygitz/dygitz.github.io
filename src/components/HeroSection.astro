@@ -1,6 +1,5 @@
 ---
 import Arrow from "./Arrow.astro";
-import Mark from "./Mark.astro";
 import SocialLinks from "./SocialLinks.astro";
 import { contact } from "../data/contact";
 ---
@@ -12,9 +11,6 @@ import { contact } from "../data/contact";
         Dominik
         <br />
         <span class="last-name">Ritz</span>
-        <span class="star">
-          <Mark />
-        </span>
       </h1>
       <p>
         Software Engineer <span class="divider"></span> <span>University of Waterloo</span>
@@ -89,21 +85,6 @@ import { contact } from "../data/contact";
   }
   .last-name {
     letter-spacing: -0.035em;
-  }
-  .star {
-    display: inline-flex;
-    font-size: 0.468em;
-    margin-left: 0.27em;
-    vertical-align: 0.38em;
-    color: var(--accent);
-  }
-  .star :global(svg) {
-    animation: rotate 32s linear infinite;
-  }
-  @keyframes rotate {
-    to {
-      transform: rotate(1turn);
-    }
   }
   p {
     display: flex;
@@ -193,7 +174,6 @@ import { contact } from "../data/contact";
   :global(.flying:not(.touched)) .invite {
     display: flex;
   }
-  :global(#probe-target[aria-disabled="true"] ~ main) .invite,
   :global(.site-header.scrolled ~ main) :is(.invite, .explore, .home-socials) {
     opacity: 0;
     visibility: hidden;

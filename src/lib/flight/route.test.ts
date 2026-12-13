@@ -33,11 +33,11 @@ describe("the guided flight and manual scroll", () => {
   });
 
   it("reconstructs the model actions when seeking in either direction", () => {
-    expect(sampleJourney(54).signal).toBeGreaterThan(0.5);
-    expect(sampleJourney(46)).toMatchObject({ scan: 1, lift: 0, signal: 0, progress: 5 });
-    expect(sampleJourney(34)).toMatchObject({ lift: 1, scan: 0, signal: 0, progress: 4 });
-    expect(sampleJourney(0)).toMatchObject({ lift: 0, scan: 0, signal: 0, progress: 0 });
-    expect(sampleJourney(duration)).toMatchObject({ signal: 1, progress: 6 });
+    expect(sampleJourney(54)).toMatchObject({ salute: 1, progress: 6 });
+    expect(sampleJourney(46)).toMatchObject({ scan: 1, lift: 0, salute: 0, progress: 5 });
+    expect(sampleJourney(34)).toMatchObject({ lift: 1, scan: 0, salute: 0, progress: 4 });
+    expect(sampleJourney(0)).toMatchObject({ lift: 0, scan: 0, salute: 0, progress: 0 });
+    expect(sampleJourney(duration)).toMatchObject({ salute: 0, progress: 6 });
   });
 
   it("interpolates to exact keyframes with continuous velocity", () => {

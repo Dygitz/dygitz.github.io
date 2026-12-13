@@ -26,25 +26,10 @@
     type="button"
     hidden
   ></button>
-  <button
-    id="dish-target"
-    class="grip"
-    aria-label="Ping Earth with the satellite dish"
-    type="button"
-    hidden
-  ></button>
   <div id="scan-label" hidden aria-hidden="true">
     <span></span>
   </div>
 </div>
-<button
-  type="button"
-  id="probe-target"
-  class="grip"
-  aria-label="Call the satellite"
-  title="Call the satellite"
-  hidden
-></button>
 <div id="playback" role="group" aria-label="Guided flight" hidden>
   <button id="play" type="button" aria-label="Pause flight" title="Pause flight">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
@@ -79,14 +64,14 @@
       <path class="play" d="M6 3.2 21 12 6 20.8Z" />
     </svg>
   </button>
-  <button type="button" id="sound" aria-pressed="false" aria-label="Sound off">
+  <button type="button" id="music" aria-pressed="false" aria-label="Music off" title="Play music">
     <span class="bars" aria-hidden="true">
-      {[6, 13, 19, 10, 16, 8].map((n, i) => (
-        <i style={`--bar:${n}px;--delay:${i * -0.23}s`}></i>
+      {[6, 13, 19, 10, 16, 8].map((n) => (
+        <i style={`--bar:${n}px`}></i>
       ))}
     </span>
     <span>
-      Sound <span id="sound-state">off</span>
+      Music <span id="music-state">off</span>
     </span>
   </button>
 </div>
@@ -138,21 +123,6 @@
   }
   .grip:active {
     cursor: grabbing;
-  }
-  #dish-target {
-    cursor: pointer;
-  }
-  #probe-target {
-    position: fixed;
-    z-index: 3;
-    cursor: pointer;
-    aspect-ratio: auto;
-  }
-  #probe-target[aria-disabled="true"] {
-    pointer-events: none;
-  }
-  :global(html:not(.flying)) #probe-target {
-    display: none;
   }
   #pilot-target {
     z-index: 2;
@@ -291,14 +261,14 @@
   }
   :global(.site-header.scrolled) ~ .tools {
     z-index: 25;
-    left: calc(var(--edge) + clamp(4.95rem, 6.2vw, 8rem));
+    left: calc(var(--edge) + clamp(4.15rem, 5.12vw, 6.6rem));
     right: auto;
     top: calc((var(--header-height) - 44px) / 2);
     bottom: auto;
     gap: 0;
   }
   @media (max-width: 1050px) {
-    :global(.site-header.scrolled) ~ .tools #sound span:last-child {
+    :global(.site-header.scrolled) ~ .tools #music span:last-child {
       display: none;
     }
     :global(.site-header.scrolled) ~ .tools {
@@ -326,7 +296,7 @@
     .tools {
       right: 3.8vw;
     }
-    .tools #sound {
+    .tools #music {
       font-size: 0.58rem;
       gap: 0.34rem;
     }
@@ -365,20 +335,18 @@
     background: var(--accent);
     border-radius: 1rem;
   }
-  #sound[aria-pressed="true"] i {
-    animation: pulse 0.53s ease-in-out var(--delay) infinite alternate;
+  #music[aria-busy="true"] .bars {
+    opacity: 0.58;
   }
-  @keyframes pulse {
-    to {
-      transform: scaleY(0.35);
-    }
+  :global(html[data-motion="on"]) .bars i {
+    transition: height 95ms linear;
   }
   @media (max-width: 760px) {
     .tools {
       gap: 0;
       font-size: 0.63rem;
     }
-    #sound {
+    #music {
       gap: 0.53rem;
     }
     i {

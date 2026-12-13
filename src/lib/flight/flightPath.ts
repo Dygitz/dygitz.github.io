@@ -2,9 +2,8 @@ import { gsap } from "gsap";
 import { clamp, damp, mix, PI, smooth, TAU } from "./geometry";
 import { makeBeam, type Demonstration } from "./beam";
 import { makePilot } from "./robot";
-import { track } from "./route";
+import { landingSize, track } from "./route";
 import { Spring } from "./spring";
-import type { ProbePose } from "./probe";
 import type { Frame, Stage } from "./stage";
 
 export function makeFlightPath(stage: Stage) {
@@ -45,7 +44,7 @@ export function makeFlightPath(stage: Stage) {
       .to(state, { joy: 0, duration: 0.33 }, "-=.23");
   }
 
-  function update(f: Frame, demo?: Demonstration, probe?: ProbePose) {
+  function update(f: Frame, demo?: Demonstration) {
     const scan = demo?.kind === "scan" ? demo.amount : 0;
     const lift = demo?.kind === "lift" ? demo.amount : 0;
     const { p, time: t, flight, phone, aspect, moving } = f;
@@ -66,7 +65,7 @@ export function makeFlightPath(stage: Stage) {
     const startY = phone ? 0.668 + square * 0.015 : 0.484;
     const approach = 1 - smooth(0, 0.26, p);
     const landing = smooth(5.78, 6, p);
-    const endSize = phone ? Math.min(0.053, aspect * 0.097) : 0.056;
+    const endSize = landingSize(aspect, height);
     const baseSize = phone
       ? Math.min(mix(0.09, 0.098, smooth(680, 790, height)) - 0.009 * square, aspect * 0.195)
       : Math.min(0.15, aspect * 0.097);
@@ -115,8 +114,10 @@ export function makeFlightPath(stage: Stage) {
         [5.246, phone ? 1.17 : 0.495],
         [5.352, phone ? 1.12 : 0.589],
         [5.5, 0.675],
-        [5.86, phone ? 0.773 : 0.68],
-        [6, phone ? 0.698 : 0.636],
+        [5.78, phone ? 0.754 : 0.633],
+        [5.932, 0.529],
+        [5.976, 0.5],
+        [6, 0.5],
       ],
       p,
     );
@@ -144,7 +145,7 @@ export function makeFlightPath(stage: Stage) {
         [5.18, phone ? 0.207 : 0.362],
         [5.37, 0.63],
         [5.71, 0.626],
-        [5.88, 0.645],
+        [5.88, 0.683],
         [5.976, 0.873 - endSize * 2.27],
         [6, 0.869 - endSize * 2.36],
       ],
@@ -216,7 +217,6 @@ export function makeFlightPath(stage: Stage) {
       p,
     );
     const blink = 0.5 + 0.5 * Math.sin(t * 1.65 - 0.6);
-    const attention = probe?.attention ?? 0;
     const a = f.pointerX,
       b = f.pointerY;
     const drift = (1 - landing) * (phone ? 0.64 : 1);
@@ -224,8 +224,7 @@ export function makeFlightPath(stage: Stage) {
     const dy = vertical.offset * approach;
     const cx = x + dx + (Math.sin(0.72 * t) * 0.011 + a * (0.022 + flight * 0.135)) * drift;
     const cy =
-      y -
-      attention * 0.034 +
+      y +
       dy -
       landing * state.burst * 0.118 +
       (0.017 * Math.sin(1.64 * t) - (0.013 + 0.102 * flight) * b) * drift -
@@ -235,7 +234,7 @@ export function makeFlightPath(stage: Stage) {
     const depth = mix(mix(6.4, 13, flight), 9, landing);
     stage.place(pilot.root, cx, cy, size, mix(depth, 3.28, chase));
     focus = damp(focus, pointerInside ? 1 : 0, 5.5, dt);
-    cheek = damp(cheek, f.tour?.salute ?? Math.max(attention, state.joy), 8, dt);
+    cheek = damp(cheek, f.tour?.salute ?? state.joy, 8, dt);
     pilot.root.rotation.set(
       pitch - state.flip + a * 0.037 * (1 - landing) + dy * 2.38,
       turn + state.roll + a * 0.16,
@@ -251,15 +250,15 @@ export function makeFlightPath(stage: Stage) {
     pilot.update({
       time: t,
       dt: f.dt,
-      gazeX: probe ? mix(a, clamp((probe.x - cx) * 6, -1, 1), attention) : a,
-      gazeY: probe ? mix(b, clamp((cy - probe.y) * 4, -1, 1), attention) : b,
+      gazeX: a,
+      gazeY: b,
       fly: flight,
       cheer: cheek,
       landing: landing * (1 - state.burst),
       scan,
       lift,
       hand,
-      thrust: clamp(thrust + attention * 0.34),
+      thrust,
     });
     beam(t, demo, pilot.palm, pilot.optics);
     const r = size * f.height;
