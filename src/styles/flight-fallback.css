@@ -7,8 +7,45 @@ html:not(.flying) .instruments {
 html:not(.flying) .instruments {
   display: none;
 }
+/* Keep the pilot in the same part of the frame while preserving the
+   proportions of the globe on everything from phones to ultrawide monitors. */
+html:not(.flying) {
+  --opening: url("/flight/home.webp");
+  --landing: url("/flight/contact.webp");
+  --pilot: 70% 52%;
+}
+@media (min-aspect-ratio: 2/1) {
+  html:not(.flying) {
+    --opening: url("/flight/home-wide.webp");
+    --landing: url("/flight/contact-wide.webp");
+    --pilot: 70% 36%;
+  }
+}
+@media (max-aspect-ratio: 4/3) {
+  html:not(.flying) {
+    --opening: url("/flight/home-compact.webp");
+    --landing: url("/flight/contact-compact.webp");
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  html:not(.flying) {
+    --opening: url("/flight/home-tablet.webp");
+    --landing: url("/flight/contact-tablet.webp");
+    --pilot: 50% 67%;
+  }
+}
+@media (max-aspect-ratio: 2/3) {
+  html:not(.flying) {
+    --landing: url("/flight/contact-phone.webp");
+  }
+}
+@media (max-aspect-ratio: 3/5) {
+  html:not(.flying) {
+    --opening: url("/flight/home-phone.webp");
+  }
+}
 html:not(.flying) .launch {
-  background: url("/flight/home.webp") 70% 55% / cover no-repeat;
+  background: var(--opening) var(--pilot) / cover no-repeat;
 }
 html.simple .with-motion,
 html:not(.simple):not([data-motion="off"]) .no-motion {
@@ -17,24 +54,6 @@ html:not(.simple):not([data-motion="off"]) .no-motion {
 html[data-motion="off"] .with-motion {
   display: none;
 }
-@media (max-aspect-ratio: 1/1) {
-  html:not(.flying) .launch {
-    background-image: url("/flight/home-tablet.webp");
-    background-position: 50% 68%;
-  }
-}
-@media (max-aspect-ratio: 3/5) {
-  html:not(.flying) .launch {
-    background: url("/flight/home-phone.webp") 50% 50% / 100% 100% no-repeat;
-  }
-}
-@media (min-aspect-ratio: 2/1) {
-  html:not(.flying) .launch {
-    background-size: auto 100%;
-    background-position: 78% center;
-  }
-}
-
 /* The rest of these frames are only used if WebGL is unavailable. */
 html.simple #home {
   min-height: 0;
@@ -81,16 +100,12 @@ html.simple #blindseer {
   --still: url("/flight/blindseer.webp");
 }
 html.simple #contact {
-  background: url("/flight/contact.webp") 50% 80% / cover no-repeat;
+  background: var(--landing) 50% 64% / cover no-repeat;
 }
 html.simple #copy-email:not([data-ready]) {
   display: none;
 }
 @media (max-aspect-ratio: 1/1) {
-  html.simple #contact {
-    background-image: url("/flight/contact-phone.webp");
-    background-size: 100% 100%;
-  }
   html.simple :is(#about, #projects, #blindseer)::before {
     top: 6svh;
     width: 100%;
