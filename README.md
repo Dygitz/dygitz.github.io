@@ -17,7 +17,7 @@ Use **Music** to play the optional instrumental score. The site respects reduced
 
 ## Develop
 
-- `pnpm test` runs the Vitest suite.
+- `pnpm test` runs the Vitest suite. Use `pnpm test:watch` to rerun affected tests as you edit.
 - `pnpm build` creates the static site in `dist/`. Run `pnpm preview` to check it locally.
 - Edit jobs and contact links in `src/data/` and projects in `src/components/ProjectsSection.astro`.
 - The Three.js scene lives in `src/lib/flight/`. `route.ts` maps the document to camera positions. `journey.ts` schedules the guided flight on the same path using GSAP.
