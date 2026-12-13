@@ -1,19 +1,41 @@
 ---
 import Timeline from "./Timeline.svelte";
 import type { Job } from "../data/jobs";
-
-export interface Props {
+interface Props {
   jobs: Job[];
 }
 const { jobs } = Astro.props;
 ---
 
-<section id="experience" class="section-inner" aria-labelledby="experience-title">
-  <h2 class="section-title" id="experience-title">Experience<span class="period">.</span></h2>
-  <Timeline client:visible={{ rootMargin: "320px" }} items={jobs} />
+<section id="experience" aria-labelledby="experience-title">
+  <div class="work">
+    <h2 class="section-title" id="experience-title">
+      Experience
+    </h2>
+    <Timeline items={jobs} client:visible={{ rootMargin: "480px" }} />
+  </div>
 </section>
-
 <style>
-  #experience { padding-block: calc(var(--header-height) + 2rem) clamp(1rem, 3vw, 4rem); }
-  h2 { margin-bottom: .36em; }
+  #experience {
+    position: relative;
+    min-height: 132svh;
+    padding: calc(var(--header-height) + 4svh) var(--gutter) 12svh 51%;
+  }
+  h2 {
+    margin-bottom: 0.58em;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    #experience {
+      padding: calc(var(--header-height) + 4svh) var(--gutter) 4rem;
+    }
+    :global(html:not(.simple)) #experience {
+      padding-top: 35svh;
+    }
+    .work {
+      clip-path: inset(var(--flight-top, 0px) -1rem -1rem);
+    }
+    .work :global(.role) {
+      scroll-margin-top: 36svh;
+    }
+  }
 </style>

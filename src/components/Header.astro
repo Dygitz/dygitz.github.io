@@ -1,48 +1,69 @@
 ---
 import Arrow from "./Arrow.astro";
 
-const pages = ["Home", "About", "Experience", "Projects"];
+const pages = ["About", "Experience", "Projects"];
 ---
 
 <header class="site-header" id="site-header">
   <a class="brand" href="#home" aria-label="Dominik Ritz, home">
-    <img src="/orbit/monogram.webp" width="398" height="122" alt="" />
+    <svg viewBox="0 0 88 52" fill="none" aria-hidden="true" width="88" height="52">
+      <g fill="currentColor" fill-rule="evenodd" transform="skewX(-13) translate(10)">
+        <path d="M2 10h18q18 0 18 15t-18 16H2V10zm9 8v15h9q9 0 9-7.5T20 18h-9z" />
+        <path d="M40 10h21q13 0 13 11c0 6-3.3 9-8.3 10.1L75 41H63L54 31.4h-5V41h-9zm9 7.8v6.3h12q4 0 4-3.2t-4-3.1z" />
+      </g>
+      <path
+        d="M52 3C75-1 86 2 86 7 86 18 33 47 9 47c-9 0-9-5-3-11"
+        stroke="var(--accent)"
+        stroke-width="2.35"
+        stroke-linecap="round"
+      />
+      <circle cx="80.2" cy="14.6" r="4.4" fill="var(--accent)" />
+    </svg>
   </a>
   <nav aria-label="Main navigation" id="sections">
-    {pages.map(page => (
-      <a href={`#${page.toLowerCase()}`} aria-current={page === "Home" ? "location" : undefined}>{page}</a>
+    {pages.map((page) => (
+      <a href={`#${page.toLowerCase()}`}>{page}</a>
     ))}
   </nav>
-  <a class="pill contact-link" href="#contact">Get in touch <Arrow /></a>
-  <button type="button" id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="sections">
-    <span></span><span></span>
+  <a class="button contact-link" href="#contact">
+    Get in touch <Arrow />
+  </a>
+  <button
+    type="button"
+    id="menu"
+    aria-label="Open navigation"
+    aria-expanded="false"
+    aria-controls="sections"
+  >
+    <span></span>
+    <span></span>
   </button>
 </header>
 
 <script>
   const header = document.querySelector<HTMLElement>("#site-header")!;
   const menu = header.querySelector<HTMLButtonElement>("#menu")!;
-  const links = [...header.querySelectorAll<HTMLAnchorElement>("nav a, .contact-link")];
-  const sections = links.map(link => document.querySelector<HTMLElement>(link.hash)!);
+  const links = [...header.querySelectorAll<HTMLAnchorElement>(".brand, nav a, .contact-link")];
+  const sections = links.map((link) => document.querySelector<HTMLElement>(link.hash)!);
 
   function setMenu(open: boolean) {
     menu.setAttribute("aria-expanded", String(open));
     menu.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
     header.classList.toggle("menu-open", open);
-    if (open) links[0].focus({ preventScroll: true });
+    if (open) links[1].focus({ preventScroll: true });
   }
   menu.addEventListener("click", () => setMenu(!header.classList.contains("menu-open")));
-  document.addEventListener("click", event => {
+  document.addEventListener("click", (event) => {
     const element = event.target as Element;
     if (!header.contains(element) || element.closest("a")) setMenu(false);
   });
-  document.addEventListener("keydown", event => {
+  document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && header.classList.contains("menu-open")) {
       setMenu(false);
       menu.focus();
     }
   });
-  header.addEventListener("focusout", event => {
+  header.addEventListener("focusout", (event) => {
     if (event.relatedTarget && !header.contains(event.relatedTarget as Node)) setMenu(false);
   });
   matchMedia("(max-width: 760px)").addEventListener("change", () => setMenu(false));
@@ -50,9 +71,14 @@ const pages = ["Home", "About", "Experience", "Projects"];
   let active = -1;
   function trackSection() {
     const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    const current = atEnd ? links.length - 1 : Math.max(0, sections.findLastIndex(
-      section => section.getBoundingClientRect().top < innerHeight * .38,
-    ));
+    const current = atEnd
+      ? links.length - 1
+      : Math.max(
+          0,
+          sections.findLastIndex(
+            (section) => section.getBoundingClientRect().top < innerHeight * 0.38,
+          ),
+        );
     header.classList.toggle("scrolled", scrollY > 24);
     if (current === active) return;
     active = current;
@@ -76,9 +102,9 @@ const pages = ["Home", "About", "Experience", "Projects"];
     align-items: center;
     height: var(--header-height);
     padding-inline: var(--edge);
-    font-size: clamp(1rem, 1.27vw, 1.45rem);
+    font-size: clamp(0.97rem, 1.13vw, 1.42rem);
     font-weight: 480;
-    letter-spacing: -.015em;
+    letter-spacing: -0.015em;
   }
 
   .site-header::before {
@@ -92,28 +118,47 @@ const pages = ["Home", "About", "Experience", "Projects"];
     transition: opacity 260ms;
   }
 
-  .scrolled::before, .menu-open::before { opacity: 1; }
+  .scrolled::before,
+  .menu-open::before {
+    opacity: 1;
+  }
 
   .brand {
     display: flex;
     align-items: center;
     justify-self: start;
     min-height: 44px;
-    width: clamp(4.5rem, 6.15vw, 7.25rem);
+    width: clamp(3.98rem, 5.2vw, 6.4rem);
     transition: transform 220ms var(--ease-out);
   }
 
-  .brand:hover { transform: scale(1.06); }
-  nav { display: flex; gap: clamp(2rem, 4.35vw, 6rem); }
-  nav a, .contact-link { position: relative; }
-  nav a { padding-block: .55em; }
+  .brand svg {
+    width: 100%;
+    height: auto;
+  }
+  .brand:hover {
+    transform: scale(1.06);
+  }
+  nav {
+    display: flex;
+    gap: clamp(2rem, 3.42vw, 5.12rem);
+  }
+  .brand,
+  nav a,
+  .contact-link {
+    position: relative;
+  }
+  nav a {
+    padding-block: 0.55em;
+  }
 
-  nav a::after, .contact-link::after {
+  nav a::after,
+  .contact-link::after {
     position: absolute;
-    left: calc(50% - .22em);
-    bottom: .03em;
+    left: calc(50% - 0.22em);
+    bottom: 0.03em;
     content: "";
-    width: .44em;
+    width: 0.44em;
     aspect-ratio: 1;
     background: var(--orange);
     border-radius: 50%;
@@ -121,27 +166,41 @@ const pages = ["Home", "About", "Experience", "Projects"];
     transition: transform 220ms var(--ease-out);
   }
 
-  nav a[aria-current]::after, .contact-link[aria-current]::after { transform: scale(1); }
-  nav a:hover:not([aria-current])::after { transform: scale(.63); }
-  .contact-link::after { bottom: -.78em; }
+  nav a[aria-current]::after,
+  .contact-link[aria-current]::after {
+    transform: scale(1);
+  }
+  nav a:hover:not([aria-current])::after {
+    transform: scale(0.63);
+  }
+  .contact-link::after {
+    bottom: -0.78em;
+  }
   .contact-link {
     justify-self: end;
-    padding: .61em 1.08em;
-    background-color: rgb(2 6 16 / 48%);
-    backdrop-filter: blur(5px);
+    padding: 0.71em 1.24em;
+    gap: 0.6em;
   }
-  #menu { display: none; }
+  #menu {
+    display: none;
+  }
 
   @media (max-width: 760px) {
     .site-header {
       grid-template-columns: 1fr auto auto;
       column-gap: 1rem;
-      font-size: .93rem;
+      font-size: 0.93rem;
     }
 
-    .brand { width: 3.65rem; }
-    .contact-link { padding: .66em 1.1em; }
-    .contact-link::after { display: none; }
+    .brand {
+      width: 3.65rem;
+    }
+    .contact-link {
+      padding: 0.66em 1.1em;
+    }
+    .contact-link::after {
+      display: none;
+    }
 
     #menu {
       display: grid;
@@ -160,8 +219,12 @@ const pages = ["Home", "About", "Experience", "Projects"];
       transition: transform 220ms;
     }
 
-    .menu-open #menu span:first-child { transform: translateY(3.5px) rotate(45deg); }
-    .menu-open #menu span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+    .menu-open #menu span:first-child {
+      transform: translateY(3.5px) rotate(45deg);
+    }
+    .menu-open #menu span:last-child {
+      transform: translateY(-3.5px) rotate(-45deg);
+    }
 
     nav {
       display: none;
@@ -169,7 +232,7 @@ const pages = ["Home", "About", "Experience", "Projects"];
       top: 100%;
       right: 0;
       left: 0;
-      padding: .5rem var(--edge) 2rem;
+      padding: 0.5rem var(--edge) 2rem;
       max-height: calc(100dvh - var(--header-height));
       overflow: auto;
       background: rgb(2 6 16 / 95%);
@@ -177,16 +240,45 @@ const pages = ["Home", "About", "Experience", "Projects"];
       border-bottom: 1px solid var(--line);
       box-shadow: 0 2rem 3rem rgb(0 0 0 / 30%);
       font-size: clamp(1.5rem, 4vh, 2rem);
-      letter-spacing: -.035em;
+      letter-spacing: -0.035em;
       gap: 0;
     }
 
-    .menu-open nav { display: grid; }
-    nav a { border-top: 1px solid var(--line); }
-    nav a::after { left: auto; right: .1rem; bottom: calc(50% - .22em); }
+    .menu-open nav {
+      display: grid;
+    }
+    nav a {
+      border-top: 1px solid var(--line);
+    }
+    nav a::after {
+      left: auto;
+      right: 0.1rem;
+      bottom: calc(50% - 0.22em);
+    }
   }
 
-  @media (max-height: 380px) {
-    .site-header { height: 3.25rem; }
+  @media (max-width: 365px) {
+    .scrolled .contact-link {
+      font-size: 0.75rem;
+      padding-inline: 0.78em;
+    }
+    .scrolled {
+      column-gap: 0.45rem;
+    }
+    .brand {
+      width: 3.08rem;
+    }
+  }
+  :global(.guided) nav {
+    display: none;
+  }
+  :global(.guided) .contact-link {
+    grid-column: 3;
+  }
+  @media (max-width: 760px) {
+    :global(.guided) #menu,
+    :global(.guided) .contact-link {
+      display: none;
+    }
   }
 </style>
