@@ -22,6 +22,8 @@ const tangerine = 0xff6213,
   gold = 0xff9127,
   steel = 0x8694a2;
 const led = 0x77efff;
+const neckHeight = 0.21;
+const shoulderOffset = 0.602;
 const front: Vec = [half, 0, 0];
 const side: Vec = [0, 0, half];
 const across: Vec = [0, half, 0];
@@ -52,7 +54,7 @@ function visor() {
 }
 
 function helmet(parent: Group, kit: Kit) {
-  const head = group(parent, [0, 0.21, 0]);
+  const head = group(parent, [0, neckHeight, 0]);
   const cradle = group(head, [0, 0.535, 0]);
   const shell = new Parts();
   // Ceramic outer shell, rubber seal and the double bezel around the display.
@@ -165,7 +167,7 @@ function chassis(root: Group, kit: Kit) {
 }
 
 function arm(root: Group, s: number, kit: Kit) {
-  const shoulder = group(root, [0.602 * s, -0.325, 0]);
+  const shoulder = group(root, [shoulderOffset * s, -0.325, 0]);
   const upper = new Parts();
   upper.sphere(0.21, rubber);
   upper.cyl(0.152, 0.147, 0.39, steel, [0, -0.249, 0]);
@@ -401,10 +403,13 @@ export function makePilot(world: Group, kit: Kit, trails: Group | import("three"
     face.joy.value = cheer;
     face.gaze.value.set(x * 0.091, y * 0.058);
     face.scan.value = scan;
+    // The head leans away as the shoulder extends, clearing the earpiece.
+    head.position.set(-0.116 * hand, neckHeight + 0.038 * hand, 0);
+    right.shoulder.position.x = shoulderOffset + 0.09 * hand;
     head.rotation.set(
       -y * 0.21 - 0.017 * bob - fly * 0.24 + scan * 0.323 - lift * 0.14,
       x * 0.315 - 0.065 + lift * 0.24 - scan * 0.34,
-      0.036 * bob + cheer * 0.113 - hand * 0.12,
+      0.036 * bob + cheer * 0.113 - hand * 0.028,
     );
     aerial.rotation.z = -0.31 + bob * 0.08 + Math.cos(7 * t) * 0.14 * fly;
     light.material.opacity = 0.42 + 0.4 * Math.pow(0.5 + 0.5 * Math.cos(t * 4), 5);
@@ -418,16 +423,16 @@ export function makePilot(world: Group, kit: Kit, trails: Group | import("three"
     left.elbow.rotation.set(-0.24 - 0.33 * idle, 0, -0.095 - 0.2 * idle);
     left.wrist.rotation.set(0.07, 0.32, 0.033 - wave * 0.095);
     right.shoulder.rotation.set(
-      -0.1 - 0.38 * hand - lift * 0.85,
-      0.04,
-      0.33 + 0.39 * idle + 0.72 * fly + hand * 0.72 + lift * 0.38,
+      -0.1 - 0.14 * hand - lift * 0.85,
+      0.04 + 0.028 * hand,
+      0.33 + 0.39 * idle + 0.72 * fly + hand * (0.925 + 0.305 * landing) + lift * 0.38,
     );
     right.elbow.rotation.set(
-      -0.21 - 0.142 * hand - lift * 0.41,
+      -0.21 - 0.11 * hand - lift * 0.41,
       0.05,
-      0.14 + hand * (1.009 + 0.164 * wave) + lift * 0.68,
+      0.14 + hand * (0.3 + 0.072 * wave) + lift * 0.68,
     );
-    right.wrist.rotation.set(0.17, -0.22, hand * (0.19 + 0.39 * Math.sin(5.7 * t + 0.32)));
+    right.wrist.rotation.set(0.17, -0.22, hand * (0.55 + 0.32 * Math.sin(5.7 * t + 0.32)));
     for (let i = 0; i < 2; i++) {
       const s = i === 0 ? -1 : 1;
       const { hip, knee } = legs[i];
@@ -453,5 +458,5 @@ export function makePilot(world: Group, kit: Kit, trails: Group | import("three"
       path(thrust, dt);
     }
   }
-  return { root, update, palm, optics };
+  return { root, update, palm, optics, head, forearm: right.elbow };
 }
