@@ -11,7 +11,7 @@ import { clamp, damp, enamel, makeGlow, smooth } from "./geometry";
 import { handleDrag, navigation } from "./controls";
 import { scrollPosition } from "./journey";
 import { chapters, locations, measureCamera, measurePath, readPath, type Place } from "./route";
-import { makeSoundscape } from "./soundscape";
+import { makeMusic } from "./music";
 import { makeSurface } from "./surface";
 import { makeSky } from "./sky";
 import { Stage, type Frame } from "./stage";
@@ -91,7 +91,7 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
   const stage = new Stage(kit);
   const sky = makeSky(noise, renderer.domElement);
   const surface = makeSurface(renderer);
-  const sound = makeSoundscape(renderer.domElement);
+  const music = makeMusic(renderer.domElement);
   const earth = makeGlobe(map, kit);
   const probe = makeProbe(stage);
   const path = makeFlightPath(stage);
@@ -140,7 +140,7 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
     stage.resize(aspect);
   }
   const getProjects = prepare(() => makeProjects(stage, invalidate), 1150);
-  const getLanding = prepare(() => makeLanding(stage, invalidate), 1850);
+  const getLanding = prepare(() => makeLanding(stage), 1850);
   const job = makeLogbook(invalidate);
   const touch = () => root.classList.add("touched");
   handleDrag(
@@ -212,13 +212,13 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
       point,
       boost: moving ? Math.min(1, rig.flight * (0.18 + speed) + speed * 0.4) : 0,
     };
-    sound(f);
+    music(f);
     stage.fly(f);
     const satellite = probe(f);
     const sun = earth.prepare(f, satellite);
-    path.update(f, getProjects(p > 3.2)?.(f), satellite);
+    path.update(f, getProjects(p > 3.2)?.(f));
     corridor(f);
-    getLanding(p > 5)?.(f, earth.layout);
+    getLanding(p > 5)?.(f);
     work.style.opacity = String(!moving || f.phone ? 1 : 1 - smooth(3.285, 3.397, p));
     if (f.phone)
       work.style.setProperty(

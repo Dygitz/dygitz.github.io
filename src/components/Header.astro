@@ -5,20 +5,8 @@ const pages = ["About", "Experience", "Projects"];
 ---
 
 <header class="site-header" id="site-header">
-  <a class="brand" href="#home" aria-label="Dominik Ritz, home">
-    <svg viewBox="0 0 88 52" fill="none" aria-hidden="true" width="88" height="52">
-      <g fill="currentColor" fill-rule="evenodd" transform="skewX(-13) translate(10)">
-        <path d="M2 10h18q18 0 18 15t-18 16H2V10zm9 8v15h9q9 0 9-7.5T20 18h-9z" />
-        <path d="M40 10h21q13 0 13 11c0 6-3.3 9-8.3 10.1L75 41H63L54 31.4h-5V41h-9zm9 7.8v6.3h12q4 0 4-3.2t-4-3.1z" />
-      </g>
-      <path
-        d="M52 3C75-1 86 2 86 7 86 18 33 47 9 47c-9 0-9-5-3-11"
-        stroke="var(--accent)"
-        stroke-width="2.35"
-        stroke-linecap="round"
-      />
-      <circle cx="80.2" cy="14.6" r="4.4" fill="var(--accent)" />
-    </svg>
+  <a class="home-link" href="#home">
+    Home
   </a>
   <nav aria-label="Main navigation" id="sections">
     {pages.map((page) => (
@@ -43,7 +31,7 @@ const pages = ["About", "Experience", "Projects"];
 <script>
   const header = document.querySelector<HTMLElement>("#site-header")!;
   const menu = header.querySelector<HTMLButtonElement>("#menu")!;
-  const links = [...header.querySelectorAll<HTMLAnchorElement>(".brand, nav a, .contact-link")];
+  const links = [...header.querySelectorAll<HTMLAnchorElement>(".home-link, nav a, .contact-link")];
   const sections = links.map((link) => document.querySelector<HTMLElement>(link.hash)!);
 
   function setMenu(open: boolean) {
@@ -123,27 +111,20 @@ const pages = ["About", "Experience", "Projects"];
     opacity: 1;
   }
 
-  .brand {
+  .home-link {
     display: flex;
     align-items: center;
     justify-self: start;
     min-height: 44px;
-    width: clamp(3.98rem, 5.2vw, 6.4rem);
-    transition: transform 220ms var(--ease-out);
+    transition: color 220ms var(--ease-out);
   }
-
-  .brand svg {
-    width: 100%;
-    height: auto;
-  }
-  .brand:hover {
-    transform: scale(1.06);
+  .home-link:hover {
+    color: var(--accent);
   }
   nav {
     display: flex;
     gap: clamp(2rem, 3.42vw, 5.12rem);
   }
-  .brand,
   nav a,
   .contact-link {
     position: relative;
@@ -192,9 +173,6 @@ const pages = ["About", "Experience", "Projects"];
       font-size: 0.93rem;
     }
 
-    .brand {
-      width: 3.65rem;
-    }
     .contact-link {
       padding: 0.66em 1.1em;
     }
@@ -264,9 +242,6 @@ const pages = ["About", "Experience", "Projects"];
     }
     .scrolled {
       column-gap: 0.45rem;
-    }
-    .brand {
-      width: 3.08rem;
     }
   }
   :global(.guided) nav {

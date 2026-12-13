@@ -318,7 +318,6 @@ export function makeGlobe(map: Texture, kit: Kit) {
   return {
     prepare,
     draw,
-    layout,
     grab() {
       centeringPitch = false;
       rotationY.grab();

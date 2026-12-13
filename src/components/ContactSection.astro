@@ -1,5 +1,4 @@
 ---
-import Mark from "./Mark.astro";
 import Arrow from "./Arrow.astro";
 import SocialLinks from "./SocialLinks.astro";
 import { contact } from "../data/contact";
@@ -9,9 +8,6 @@ import { contact } from "../data/contact";
   <div class="contact-copy">
     <h2 class="section-title" id="contact-title">
       Get in touch
-      <span class="star">
-        <Mark />
-      </span>
     </h2>
     <div class="email-row">
       <a href={`mailto:${contact.email}`} id="email">
@@ -45,22 +41,6 @@ import { contact } from "../data/contact";
     </div>
     <SocialLinks />
   </div>
-  <button type="button" id="ping" class="button">
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      width="22"
-      height="22"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.9"
-      stroke-linecap="round"
-    >
-      <path d="M8 16a6 6 0 0 1 0-8m8 0a6 6 0 0 1 0 8M5 19A10 10 0 0 1 5 5m14 0a10 10 0 0 1 0 14" />
-      <circle fill="currentColor" cx="12" cy="12" r="1" />
-    </svg>
-    <span aria-live="polite">Ping Earth</span>
-  </button>
   <div class="credits">
     <span>© Dominik Ritz {new Date().getFullYear()}</span>
     <a href="#home">
@@ -106,7 +86,6 @@ import { contact } from "../data/contact";
     isolation: isolate;
     height: max(22rem, 100dvh);
     text-align: center;
-    overflow: clip;
   }
   :global(.flying[data-motion="on"]) .contact-copy {
     transform: translateY(var(--descent-y, 0px));
@@ -122,36 +101,6 @@ import { contact } from "../data/contact";
     margin: auto;
     font-size: min(8.83vw, 13.2svh);
     text-wrap: nowrap;
-  }
-  .star {
-    display: inline-flex;
-    color: var(--accent);
-    font-size: 0.42em;
-    vertical-align: 0.62em;
-    margin-left: 0.24em;
-  }
-  #ping {
-    position: absolute;
-    left: 28.5%;
-    top: 47.4%;
-    translate: -50% -50%;
-    display: none;
-    gap: 0.66em;
-    font-size: clamp(0.85rem, 1vw, 1.31rem);
-    padding: 0.79em 1.25em;
-    background-color: #100f2b94;
-  }
-  #ping:hover {
-    background-color: var(--paper);
-  }
-  #ping svg {
-    color: var(--accent);
-  }
-  #ping:hover svg {
-    transform: none;
-  }
-  :global(.flying) #ping {
-    display: inline-flex;
   }
   .email-row {
     position: relative;
@@ -235,11 +184,6 @@ import { contact } from "../data/contact";
     .circle {
       width: 38px;
     }
-    #ping {
-      left: 26%;
-      top: 56.5%;
-      font-size: clamp(0.77rem, 3.2vw, 1.04rem);
-    }
   }
   @media (max-width: 365px) {
     .credits {
@@ -264,11 +208,6 @@ import { contact } from "../data/contact";
     }
     .credits .circle {
       width: 32px;
-    }
-    #ping {
-      left: 22%;
-      top: 45%;
-      font-size: 0.8rem;
     }
   }
 </style>

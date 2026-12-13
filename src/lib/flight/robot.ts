@@ -9,19 +9,7 @@ import {
   Vector2,
   Vector3,
 } from "three";
-import {
-  Parts,
-  PI,
-  TAU,
-  half,
-  glow,
-  group,
-  mix,
-  origin,
-  pod,
-  type Kit,
-  type Vec,
-} from "./geometry";
+import { Parts, TAU, half, glow, group, mix, origin, pod, type Kit, type Vec } from "./geometry";
 import shade from "./enamel.glsl?raw";
 import visorFragment from "./visor.frag.glsl?raw";
 
@@ -125,21 +113,14 @@ function chassis(root: Group, kit: Kit) {
   torso.add(pod(0.648, 0.655, 0.489, 0.82), ivory, [0, -0.542, 0]);
   torso.cyl(0.47, 0.418, 0.31, rubber, [0, -0.032, 0]);
   torso.ring(0.423, 0.061, gold, [0, -0.048, 0], front);
-  // Bib and the pilot's mission patch.
+  // Recessed instrument panel with a charge indicator and two vents.
   torso.add(pod(0.519, 0.355, 0.162, 0.69, 32), cream, [0, -0.5, 0.35]);
-  torso.cyl(0.237, 0.237, 0.072, ink, [0, -0.47, 0.5], front);
-  torso.ring(0.204, 0.022, steel, [0, -0.47, 0.543]);
-  torso.cyl(0.185, 0.185, 0.025, tangerine, [0, -0.47, 0.556], front);
-  for (let k = 0; k < 4; k++)
-    torso.box(
-      [0.268, 0.047, 0.017],
-      0.008,
-      ivory,
-      [0, -0.47, 0.575],
-      [0, 0, (PI * k) / 4],
-      0.29,
-      1,
-    );
+  torso.box([0.56, 0.216, 0.076], 0.036, steel, [0, -0.472, 0.49]);
+  torso.box([0.514, 0.178, 0.038], 0.018, ink, [0, -0.472, 0.525]);
+  for (let i = 0; i < 3; i++)
+    torso.box([0.043, 0.086, 0.012], 0.005, led, [-0.18 + i * 0.07, -0.472, 0.544], origin, -1, 1);
+  for (const y of [-0.44, -0.504])
+    torso.box([0.158, 0.022, 0.012], 0.005, steel, [0.118, y, 0.544], origin, 0.4, 1);
   torso.add(pod(0.52, 0.286, 0.446, 0.735, 32), rubber, [0, -1, 0]);
   torso.cyl(0.527, 0.527, 0.118, copper, [0, -0.903, 0]);
   torso.box([0.365, 0.144, 0.065], 0.028, ink, [0, -0.903, 0.511]);

@@ -53,7 +53,6 @@ export function sampleJourney(time: number) {
       ],
       time,
     ),
-    signal: Math.max(0, Math.min(1, (time - 52.49) / 2.65)),
     salute: track(
       [
         [0, 0],
