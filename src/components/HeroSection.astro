@@ -222,6 +222,18 @@ import { contact } from "../data/contact";
       width: 2.4rem;
       margin: 0;
     }
+    /* The label crosses the bright cloud cover on narrow screens. */
+    .invite span {
+      position: relative;
+      isolation: isolate;
+    }
+    .invite span::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -1.15em -1.7em;
+      background: radial-gradient(ellipse closest-side, #03071b88 35%, transparent);
+    }
     .explore {
       display: none;
     }
