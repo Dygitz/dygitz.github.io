@@ -1,0 +1,137 @@
+---
+import Arrow from "./Arrow.astro";
+import SocialLinks from "./SocialLinks.astro";
+import { contact } from "../data/contact";
+---
+
+<footer id="contact" aria-labelledby="contact-title">
+  <img class="moon" src="/orbit/moonrise.webp" width="1586" height="992" loading="lazy" alt="" />
+  <div class="contact-copy">
+    <h2 class="section-title" id="contact-title">Get in touch<span class="period">.</span></h2>
+    <div class="email-row">
+      <a href={`mailto:${contact.email}`} id="email">{contact.email} <Arrow /></a>
+      <button type="button" id="copy-email" aria-label="Copy email address" title="Copy email address">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="24" height="24" aria-hidden="true">
+          <g class="copy"><rect width="12" height="13" x="9" y="8" rx="2.5"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h4"/></g>
+          <path class="check" d="m4 12 5 5L20 6"/>
+        </svg>
+      </button>
+      <span role="status" id="copy-feedback"></span>
+    </div>
+    <SocialLinks />
+  </div>
+  <div class="credits">
+    <span>© Dominik Ritz {new Date().getFullYear()}</span>
+    <a href="#home">Back to top <span class="circle"><Arrow direction="up" /></span></a>
+  </div>
+</footer>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("#copy-email")!;
+  const email = document.querySelector<HTMLAnchorElement>("#email")!;
+  const feedback = document.querySelector<HTMLElement>("#copy-feedback")!;
+  let timer = 0;
+  button.addEventListener("click", async () => {
+    clearTimeout(timer);
+    try {
+      await navigator.clipboard.writeText(email.textContent!.trim());
+      button.classList.add("copied");
+      feedback.textContent = "Email copied";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(email);
+      window.getSelection()?.removeAllRanges();
+      window.getSelection()?.addRange(range);
+      feedback.textContent = "Select and copy the email address";
+    }
+    timer = window.setTimeout(() => {
+      button.classList.remove("copied");
+      feedback.textContent = "";
+    }, 2200);
+  });
+</script>
+
+<style>
+  #contact {
+    --icon-size: clamp(2rem, 3.1vw, 3.7rem);
+    position: relative;
+    isolation: isolate;
+    height: max(34rem, 100svh);
+    text-align: center;
+    overflow: clip;
+  }
+  .moon {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 71%;
+    mask-image: linear-gradient(transparent, black 18%);
+  }
+  .contact-copy { position: absolute; inset: 20.8% 0 auto; }
+  h2 { font-size: min(9vw, 15svh); }
+  .email-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .8em;
+    font-size: clamp(1.45rem, 2.55vw, 3rem);
+    margin: .83em 0 1.06em;
+    letter-spacing: -.015em;
+    font-weight: 490;
+  }
+  #email {
+    display: flex;
+    align-items: center;
+    gap: .32em;
+    border-bottom: .065em solid;
+    transition: color 200ms;
+  }
+  #email:hover { color: #ff9264; }
+  button {
+    display: grid;
+    place-items: center;
+    width: max(44px, 1.32em);
+    aspect-ratio: 1;
+    border: 1.5px solid;
+    border-radius: .35em;
+    transition: color 200ms;
+  }
+  button:hover, .copied { color: #ff9264; }
+  button svg { width: 62%; height: 62%; }
+  button:not(.copied) .check, .copied .copy { display: none; }
+  #copy-feedback {
+    position: absolute;
+    top: calc(100% + .3em);
+    font-size: clamp(.9rem, 1vw, 1.25rem);
+    line-height: 1.2;
+  }
+  .credits, .credits a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+  }
+  .credits {
+    position: absolute;
+    inset: auto var(--edge) max(2.75svh, env(safe-area-inset-bottom), 1.4rem);
+    font-size: clamp(1rem, 1.32vw, 1.5rem);
+    text-shadow: 0 1px 6px #03060f;
+  }
+  @media (max-aspect-ratio: 9/10) {
+    h2 { font-size: 12.6vw; }
+    .contact-copy { top: 27%; }
+    .email-row { margin-block: 1.1em 1.55em; font-size: clamp(1.1rem, 5.5vw, 2rem); }
+    .moon { height: 84%; top: auto; }
+    .credits { font-size: .88rem; }
+    .credits a { gap: .6em; }
+    .circle { width: 38px; }
+  }
+  @media (max-width: 365px) {
+    .credits { font-size: .78rem; }
+    .contact-copy { top: 24%; }
+  }
+</style>

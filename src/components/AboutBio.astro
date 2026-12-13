@@ -1,41 +1,40 @@
-				I'm a passionate software engineer with a focus on AI. I'm currently a
-				3B{" "}<a
-					class="webring-link"
-					href="https://se-webring.xyz/"
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					Software Engineering student at the University of Waterloo
-				</a>.
-				The unknown piques my interest and I'm always eager to learn new things. In
-				my free time, I keep up with the latest AI research, often reading papers
-				on arXiv. Outside of academics, I like cooking, traveling, working out at
-				the gym, and playing volleyball. I'm always looking for opportunities
-				to learn and grow, so feel free to reach out—I'm happy to connect!
+<div class="bio">
+  <p>
+    I’m a <strong>software engineer</strong> focused on AI and a 3B Software
+    Engineering student at the <a href="https://se-webring.xyz/" target="_blank"
+    rel="noopener noreferrer">University of Waterloo</a>.
+  </p>
+  <p>
+    I love digging into the unknown. That usually means catching up on AI research
+    on arXiv or working out how to make a robot navigate a busy campus.
+  </p>
+  <p>
+    Outside of engineering, I like to cook, travel, hit the gym and play volleyball.
+  </p>
+</div>
+
 <style>
-	.webring-link {
-		border-radius: 0.15em;
-		color: #211351;
-		font-weight: 700;
-		text-decoration-color: rgba(53, 40, 95, 0.64);
-		text-decoration-line: underline;
-		text-decoration-style: dotted;
-		text-decoration-thickness: 0.1em;
-		text-underline-offset: 0.18em;
-		transition:
-			color 180ms ease,
-			background-color 180ms ease;
-	}
+  .bio {
+    display: grid;
+    gap: .98em;
+    color: var(--silver);
+    font-size: clamp(1.16rem, 1.82vw, 2rem);
+    font-weight: 420;
+    line-height: 1.45;
+    letter-spacing: -.008em;
+    text-wrap: pretty;
+  }
 
-	.webring-link:hover {
-		color: #5428bc;
-	}
-
-	.webring-link:focus-visible {
-		outline: 2px solid #211351;
-		outline-offset: 3px;
-		background: rgba(247, 251, 255, 0.34);
-		color: #5428bc;
-	}
-
+  strong { color: var(--paper); font-weight: 650; }
+  a {
+    white-space: nowrap;
+    color: #dde2ef;
+    text-decoration: underline var(--orange) .075em;
+    text-underline-offset: .22em;
+    transition: color 180ms;
+  }
+  a:hover { color: white; }
+  @media (max-aspect-ratio: 9/10) and (min-width: 761px) {
+    .bio { font-size: min(2.64vw, 1.6rem); }
+  }
 </style>

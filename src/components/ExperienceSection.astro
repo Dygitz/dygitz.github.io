@@ -3,54 +3,17 @@ import Timeline from "./Timeline.svelte";
 import type { Job } from "../data/jobs";
 
 export interface Props {
-	jobs: Job[];
+  jobs: Job[];
 }
-
 const { jobs } = Astro.props;
 ---
 
-<section class="experience-section" aria-labelledby="experience-title">
-	<h2 class="experience-title" id="experience-title">
-		Experience
-	</h2>
-	<Timeline client:load items={jobs} />
+<section id="experience" class="section-inner" aria-labelledby="experience-title">
+  <h2 class="section-title" id="experience-title">Experience<span class="period">.</span></h2>
+  <Timeline client:visible={{ rootMargin: "320px" }} items={jobs} />
 </section>
 
 <style>
-	.experience-section {
-		position: relative;
-		padding-top: clamp(6rem, 10vw, 9rem);
-		overflow: clip;
-		z-index: 3;
-	}
-
-	.experience-title {
-		position: relative;
-		width: fit-content;
-		margin: 0 auto clamp(1rem, 3vw, 2.5rem);
-		color: var(--space-text, #f7fbff);
-		font-family: "Sora", sans-serif;
-		font-size: clamp(2.6rem, 6vw, 4.5rem);
-		font-weight: 700;
-		letter-spacing: -0.045em;
-		line-height: 1;
-		text-align: center;
-		text-shadow: 0 0 32px rgba(139, 92, 246, 0.2);
-	}
-
-	.experience-title::after {
-		content: "";
-		display: block;
-		width: clamp(2.8rem, 6vw, 4.4rem);
-		height: 3px;
-		margin: 1.15rem auto 0;
-		background: linear-gradient(90deg, var(--space-violet, #8b5cf6), var(--space-ice-cyan, #62dcff));
-		box-shadow: 0 0 16px rgba(98, 220, 255, 0.48);
-	}
-
-	@media (max-width: 767px) {
-		.experience-section {
-			padding-top: 5rem;
-		}
-	}
+  #experience { padding-block: calc(var(--header-height) + 2rem) clamp(1rem, 3vw, 4rem); }
+  h2 { margin-bottom: .36em; }
 </style>

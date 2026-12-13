@@ -1,0 +1,30 @@
+<svg class="tether" viewBox="0 0 1000 1000" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="cable-light" x1="750" y1="430" x2="1260" y2="220" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#17273f" />
+      <stop offset=".32" stop-color="#516483" />
+      <stop offset=".48" stop-color="#ffe0c3" />
+      <stop offset=".57" stop-color="#8e8f9a" />
+      <stop offset=".69" stop-color="#2f405d" />
+      <stop offset="1" stop-color="#142438" />
+    </linearGradient>
+    <path id="cable" d="M720 455 C1055 433 1118 428 1009 294 S1058 102 1240 204 S1550 280 1900 0" />
+  </defs>
+  <use href="#cable" stroke="#16213a" stroke-width="16" />
+  <use href="#cable" stroke="url(#cable-light)" stroke-width="14" transform="translate(-1 -1)"/>
+  <use href="#cable" stroke="#ffebcb" stroke-opacity=".43" stroke-width="2.5" transform="translate(-5 -6)" />
+  <use href="#cable" stroke="#2b3547" stroke-width="14" stroke-opacity=".34" stroke-dasharray="1.5 4.5"/>
+</svg>
+
+<style>
+  .tether {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    transform-origin: 72% 45.5%;
+    transform: rotate(calc(-.62 * var(--roll, 0deg))) scaleX(var(--tension, 1));
+  }
+</style>
