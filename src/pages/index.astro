@@ -1,55 +1,53 @@
 ---
+import "@fontsource-variable/outfit";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import outfit from "@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url";
 import "../styles/global.css";
-import "../styles/detail-modal.css";
-import StarField from "../components/StarField.astro";
+import Header from "../components/Header.astro";
 import HeroSection from "../components/HeroSection.astro";
-import SocialLinks from "../components/SocialLinks.astro";
 import AboutSection from "../components/AboutSection.astro";
 import ExperienceSection from "../components/ExperienceSection.astro";
+import ProjectsSection from "../components/ProjectsSection.astro";
+import ContactSection from "../components/ContactSection.astro";
 import { jobs } from "../data/jobs";
+
+const description = "Dominik Ritz is a software engineer focused on AI and a Software Engineering student at the University of Waterloo.";
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL("/orbit/social.jpg", Astro.site);
 ---
 
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta
-			name="description"
-			content="Dominik Ritz is a software engineer focused on AI and a Software Engineering student at the University of Waterloo."
-		/>
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<title>Dominik Ritz</title>
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..700&family=Sora:wght@400..700&display=swap"
-			rel="stylesheet"
-		/>
-		<style>
-			body {
-				background-color: #050510;
-				background-image:
-					radial-gradient(1200px circle at 15% 10%, rgba(137, 64, 255, 0.25), transparent 60%),
-					radial-gradient(900px circle at 85% 25%, rgba(36, 211, 171, 0.18), transparent 55%),
-					radial-gradient(1000px circle at 50% 85%, rgba(255, 80, 200, 0.16), transparent 65%),
-					radial-gradient(1400px circle at 70% 70%, rgba(80, 120, 255, 0.12), transparent 70%),
-					linear-gradient(180deg, #050510 0%, #07071a 45%, #04040a 100%);
-				background-attachment: fixed;
-				background-repeat: no-repeat;
-				background-size: cover;
-				margin: 0;
-				padding: 0;
-				font-family: "Montserrat", sans-serif;
-				overflow-x: hidden;
-			}
-		</style>
-	</head>
-	<body>
-		<StarField />
-		<HeroSection />
-		<SocialLinks />
-		<AboutSection />
-		<ExperienceSection jobs={jobs} />
-	</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#020610" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content="Dominik Ritz · Software Engineer" />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Dominik Ritz, Software Engineer. An astronaut floating above Earth at sunrise." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href={outfit} as="font" type="font/woff2" crossorigin />
+    <title>Dominik Ritz</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#about">Skip to about</a>
+    <Header />
+    <main>
+      <HeroSection />
+      <div class="deep-space">
+        <AboutSection />
+        <ExperienceSection jobs={jobs} />
+        <ProjectsSection />
+        <ContactSection />
+      </div>
+    </main>
+  </body>
 </html>

@@ -1,0 +1,143 @@
+---
+import Arrow from "./Arrow.astro";
+
+const projects = [
+  {
+    name: "Cookd",
+    url: "https://cookd.ca",
+    image: "/orbit/cookd.webp",
+    description: "A social cooking app that turns links from recipe sites and social media into recipes you can save and share.",
+    stack: ["Next.js", "NestJS", "PostgreSQL"],
+  },
+  {
+    name: "Blindseer",
+    url: "https://github.com/Trivial-Solution",
+    image: "/orbit/blindseer.webp",
+    description: "An AI assistant that helps people with visual impairments navigate their surroundings.",
+    stack: ["Python", "LLaVA", "Raspberry Pi"],
+  },
+];
+---
+
+<section id="projects" aria-labelledby="projects-title">
+  <h2 class="section-title" id="projects-title">Projects<span class="period">.</span></h2>
+  <div class="projects">
+    {projects.map(({ name, url, image, description, stack }) => (
+      <article>
+        <div class="art">
+          <img src={image} alt="" width="1240" height="776" loading="lazy" />
+        </div>
+        <a class="project-title" href={url} target="_blank" rel="noopener noreferrer">
+          <h3>{name}<span class="sr-only"> (opens in a new tab)</span></h3>
+          <span class="circle"><Arrow /></span>
+        </a>
+        <p>{description}</p>
+        <ul>{stack.map(tech => <li>{tech}</li>)}</ul>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  #projects {
+    width: min(90vw, 104rem);
+    margin: auto;
+    padding-block: calc(var(--header-height) + 2rem) 3rem;
+  }
+  h2 {
+    margin: 0 0 .36em min(2.65vw, 2rem);
+    font-size: clamp(3.3rem, 6.7vw, 8rem);
+  }
+  .projects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1.5rem, 3.2vw, 4.5rem);
+  }
+  article { display: flex; position: relative; flex-direction: column; }
+  .project-title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 1.5rem;
+  }
+  .project-title:focus-visible { outline: none; }
+  .project-title:focus-visible::after { outline: 3px solid #ff9b68; outline-offset: 6px; }
+  .art {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1.6;
+    border-radius: clamp(1rem, 1.9vw, 2rem);
+  }
+  .art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+  }
+  .art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .85s var(--ease-out);
+  }
+  article:hover img, article:focus-within img {
+    transform: scale(1.065);
+  }
+  .project-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: clamp(1rem, 1.5vw, 2rem) 0 .86rem;
+    padding: 0 .25rem;
+  }
+  h3 {
+    font-size: clamp(2rem, 3.8vw, 4.25rem);
+    letter-spacing: -.025em;
+    font-weight: 700;
+    line-height: 1.08;
+  }
+  p, ul {
+    padding-inline: .25rem;
+    color: var(--silver);
+    font-size: clamp(1.1rem, 1.63vw, 1.76rem);
+    line-height: 1.42;
+    text-wrap: pretty;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: auto;
+    padding-top: 1em;
+    font-size: clamp(.95rem, 1.35vw, 1.44rem);
+  }
+  li + li::before {
+    content: "/";
+    margin-inline: .8em;
+    font-weight: 600;
+    color: var(--orange);
+  }
+  @media (min-aspect-ratio: 5/3) and (min-width: 960px) {
+    #projects { padding-top: calc(var(--header-height) + 1.15rem); }
+    h2 { margin-bottom: .36em; font-size: min(5.7vw, 6.8rem); }
+    .art { aspect-ratio: 1.76; }
+    .project-title { margin-block: 1.1vw .54rem; }
+    ul { padding-top: .75em; }
+  }
+  @media (max-width: 760px), (max-aspect-ratio: 9/10) and (max-width: 1100px) {
+    #projects { width: var(--content-width); padding-bottom: 1rem; }
+    h2 { margin: 0 0 .7em -.05em; font-size: clamp(2.75rem, 11vw, 4.75rem); }
+    .projects { grid-template-columns: 1fr; gap: 3rem; }
+    .project-title { margin-block: 1rem .5rem; }
+    .circle { width: 2.4rem; }
+    .project-title, p, ul { padding-inline: 0; }
+    li + li::before { margin-inline: .56em; }
+  }
+  @media (max-aspect-ratio: 9/10) and (min-width: 761px) and (max-width: 1100px) {
+    #projects { width: min(83vw, 45rem); }
+    h2 { font-size: 8vw; }
+    h3 { font-size: 2.65rem; }
+    p { font-size: 1.3rem; }
+    ul { font-size: 1.1rem; }
+  }
+</style>

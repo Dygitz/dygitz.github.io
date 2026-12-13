@@ -52,7 +52,7 @@ export const jobs: Job[] = [
     title: "Fullstack Software Engineering Intern",
     company: "Hamming AI (YC S24)",
     card: {
-      date: "Dec ’24–Apr ’25",
+      date: "Dec 2024–Apr 2025",
       title: "Fullstack Engineering Intern",
       compactTitle: "Fullstack Intern",
       company: "Hamming AI",
@@ -85,9 +85,9 @@ export const jobs: Job[] = [
     company: "Carnegie Mellon University CyLab Biometrics Center",
     card: {
       date: "May–Aug 2024",
-      title: "Software Eng. Intern",
+      title: "Software Engineering Intern",
       compactTitle: "Engineering Intern",
-      company: "Carnegie Mellon\nCyLab Biometrics",
+      company: "Carnegie Mellon CyLab",
       compactCompany: "CMU · CyLab",
     },
     location: "Pittsburgh, Pennsylvania, United States · On-site",

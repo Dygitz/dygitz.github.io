@@ -1,137 +1,57 @@
 ---
-import Email from './email.svelte';
+import { contact } from "../data/contact";
+
+interface Props {
+  email?: boolean;
+}
+const { email = false } = Astro.props;
 ---
 
-<nav class="social-dock" aria-label="Social and contact links">
-  <a
-    href="https://github.com/Dygitz"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Dominik Ritz on GitHub"
-    title="GitHub"
-  >
-    <span class="social-icon github-icon" aria-hidden="true"></span>
+<div class="socials">
+  <a href={contact.github} target="_blank" rel="noopener noreferrer" aria-label="Dominik Ritz on GitHub" title="GitHub">
+    <span class="github" aria-hidden="true"></span>
   </a>
-  <a
-    href="https://www.linkedin.com/in/dominik-ritz/"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Dominik Ritz on LinkedIn"
-    title="LinkedIn"
-  >
-    <span class="social-icon linkedin-icon" aria-hidden="true"></span>
+  <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Dominik Ritz on LinkedIn" title="LinkedIn">
+    <svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="3.1" cy="3.7" r="2.6"/>
+      <path d="M.9 8h4.5v14H.9zm7.5 0h4.4v2h.06c.84-1.5 2.34-2.4 4.62-2.4 4.06 0 5.62 2.49 5.62 6.42V22h-4.6v-7.34c0-2.02-.51-3.22-2.51-3.22-2.24 0-3.05 1.49-3.05 3.4V22H8.4Z"/>
+    </svg>
   </a>
-  <a href="mailto:dom_ritz@icloud.com" aria-label="Email Dominik Ritz" title="Email">
-    <span class="email-icon" aria-hidden="true">
-      <Email width="24px" height="24px" fill="currentColor" />
-    </span>
-  </a>
-  <a
-    href="/resume.pdf"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="View resume (PDF, opens in a new tab)"
-    title="Resume (PDF)"
-  >
-    <span class="social-icon resume-icon" aria-hidden="true"></span>
-  </a>
-</nav>
+  {email && (
+    <a href={`mailto:${contact.email}`} aria-label="Email Dominik Ritz" title="Email">
+      <svg width="1.08em" height="1em" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <rect x="1.4" y="3.7" width="23.2" height="16.6" rx="2.5"/>
+        <path d="m2.25 5 9.56 7.16a2 2 0 0 0 2.38 0L23.75 5"/>
+      </svg>
+    </a>
+  )}
+</div>
 
 <style>
-  .social-dock {
-    position: fixed;
-    left: max(20px, env(safe-area-inset-left, 0px));
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-    z-index: 100;
-    display: flex;
+  .socials {
+    display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 9px;
-    border: 1px solid rgba(139, 92, 246, 0.5);
-    border-top-color: rgba(150, 166, 255, 0.48);
-    border-left-color: rgba(98, 220, 255, 0.42);
-    border-radius: 20px;
-    background: rgba(7, 12, 35, 0.68);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-    box-shadow: inset 0 1px 0 rgba(247, 251, 255, 0.04), 0 6px 20px rgba(2, 4, 16, 0.2);
+    gap: var(--icon-space, .62em);
+    font-size: var(--icon-size, clamp(1.5rem, 2.1vw, 2.5rem));
   }
 
-  .social-dock a {
+  a {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    color: var(--space-text-primary, #f7fbff);
-    outline: 2px solid transparent;
-    outline-offset: 1px;
-    transition: color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+    width: max(44px, 1.38em);
+    aspect-ratio: 1;
+    transition: transform 250ms var(--ease-out), color 200ms;
   }
 
-  .social-dock a:hover,
-  .social-dock a:focus-visible {
-    color: var(--space-ice-cyan, #62dcff);
-    background: rgba(98, 220, 255, 0.08);
-    box-shadow: inset 0 0 14px rgba(98, 220, 255, 0.04);
+  a:hover, a:focus-visible {
+    transform: translateY(-.12em);
+    color: var(--orange);
   }
 
-  .social-dock a:focus-visible {
-    outline-color: var(--space-ice-cyan, #62dcff);
-  }
-
-  .social-icon {
-    display: block;
-    width: 22px;
-    height: 22px;
-    background-color: currentColor;
-    -webkit-mask: var(--icon) center / contain no-repeat;
-    mask: var(--icon) center / contain no-repeat;
-  }
-
-  .github-icon { --icon: url('/icons/social/github.svg'); }
-  .linkedin-icon { --icon: url('/icons/social/linkedin.svg'); width: 26px; height: 26px; }
-  .resume-icon { --icon: url('/icons/social/resume.svg'); }
-  .email-icon { display: flex; }
-
-  @keyframes dock-enter {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .social-dock {
-      animation: dock-enter 450ms cubic-bezier(0.22, 1, 0.36, 1) 1.6s backwards;
-    }
-
-    /* Start the delay with the hero, after its fonts and animation are ready. */
-    :global(html[data-hero-entrance="pending"]) .social-dock {
-      animation-play-state: paused;
-    }
-
-    /* Keyboard users can reach the links immediately, even during the delay. */
-    .social-dock:focus-within {
-      opacity: 1 !important;
-      transform: none !important;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .social-dock a { transition: none; }
-  }
-
-  @media (max-width: 767px) {
-    .social-dock {
-      left: 50%;
-      bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-      /* Separate centering from the entrance animation's transform. */
-      translate: -50% 0;
-      gap: 0.5rem;
-      padding: 0.25rem 0.625rem;
-      border-color: rgba(184, 200, 229, 0.2);
-      border-radius: 999px;
-      background: rgba(7, 12, 35, 0.78);
-      box-shadow: inset 0 1px 0 rgba(247, 251, 255, 0.04);
-    }
+  .github {
+    width: 1em;
+    height: 1em;
+    background: currentColor;
+    mask: url("/icons/social/github.svg") center/contain no-repeat;
   }
 </style>

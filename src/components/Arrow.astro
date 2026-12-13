@@ -1,0 +1,13 @@
+---
+interface Props {
+  direction?: "diagonal" | "down" | "up" | "left" | "right";
+}
+const { direction = "diagonal" } = Astro.props;
+const rotation = { right: 0, down: 90, left: 180, up: -90, diagonal: 0 };
+---
+
+<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={direction === "diagonal" ? 2.2 : 1.65} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {direction === "diagonal"
+    ? <path d="M5 19 19 5M6.5 5H19v12.5" />
+    : <path transform={`rotate(${rotation[direction]} 12 12)`} d="M3 12h18m-8-8 8 8-8 8" />}
+</svg>
