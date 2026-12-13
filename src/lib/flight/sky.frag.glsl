@@ -32,7 +32,7 @@ void main() {
   sky *= .78 + .2*side;
   sky *= 1. - .56*smoothstep(.38,.87,vUv.x)*smoothstep(.17,.27,abs(drift.x));
   sky += vec3(.002,.007,.023);
-  // The low horizon turns rose as we descend to the receiver.
+  // The low horizon turns rose on the final approach.
   float blaze = 1. - smoothstep(-.32,.66,p.y);
   sky = mix(sky, sky*.66+vec3(.331,.077,.094)*pow(blaze,2.) +
     vec3(.18,.118,.26)*pow(blaze,1.4) + vec3(.35,.26,.23)*pow(blaze,5.), arrival);

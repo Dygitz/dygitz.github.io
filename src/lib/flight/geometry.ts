@@ -1,5 +1,6 @@
 import {
   AdditiveBlending,
+  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
@@ -22,7 +23,7 @@ import {
   type Object3D,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 import shade from "./enamel.glsl?raw";
 
@@ -109,14 +110,39 @@ export function pod(width: number, height: number, depth: number, power: number,
   return geo;
 }
 
+// Every rounded box has the same corner normals at a given subdivision.
+// Weld the triangles once, then move each corner to fit the requested size.
+const shells = new Map<number, BufferGeometry>();
+function roundedBox([width, height, depth]: Vec, radius: number, steps: number) {
+  if (!steps || !radius) return new BoxGeometry(width, height, depth);
+  let shell = shells.get(steps);
+  if (!shell) {
+    const unit = new RoundedBoxGeometry(2, 2, 2, steps, 0.5);
+    unit.deleteAttribute("uv");
+    shell = mergeVertices(unit, 1e-6);
+    shells.set(steps, shell);
+  }
+  const box = new BufferGeometry().copy(shell);
+  const { position, normal } = box.attributes;
+  const r = Math.min(radius, width / 2, height / 2, depth / 2);
+  for (let i = 0; i < position.count; i++) {
+    position.setXYZ(
+      i,
+      Math.sign(position.getX(i)) * (width / 2 - r) + normal.getX(i) * r,
+      Math.sign(position.getY(i)) * (height / 2 - r) + normal.getY(i) * r,
+      Math.sign(position.getZ(i)) * (depth / 2 - r) + normal.getZ(i) * r,
+    );
+  }
+  return box;
+}
+
 // Batch rigid pieces at each joint. Only the moving assemblies cost a draw call.
 export class Parts {
   private pieces: BufferGeometry[] = [];
 
   add(geometry: BufferGeometry, color: number, at: Vec = origin, rot: Vec = origin, gloss = 0.35) {
     const g = geometry;
-    // Keep shared vertices in the lathed and curved parts. RoundedBoxGeometry
-    // emits individual faces, so give it indices before batching it with them.
+    // Give flat-shaded pieces indices so they can join the same batch.
     if (!g.index) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
     g.deleteAttribute("uv");
     g.clearGroups();
@@ -145,7 +171,7 @@ export class Parts {
     gloss = 0.4,
     n = 2,
   ) {
-    return this.add(new RoundedBoxGeometry(...size, n, radius), color, at, rot, gloss);
+    return this.add(roundedBox(size, radius, n), color, at, rot, gloss);
   }
 
   sphere(radius: number, color: number, at: Vec = origin, gloss = 0.45, n = 16) {
