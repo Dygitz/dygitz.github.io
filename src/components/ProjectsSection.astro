@@ -129,12 +129,14 @@ const projects = [
     color: var(--accent);
   }
   button {
-    display: none;
     font-size: 0.91em;
     padding: 0.85em 1.35em;
   }
-  :global(.flying) button {
-    display: inline-flex;
+  :global(html:not(.flying)) button {
+    visibility: hidden;
+  }
+  :global(.simple) button {
+    display: none;
   }
   button[aria-pressed="true"] {
     border-color: var(--accent);

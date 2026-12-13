@@ -1,50 +1,65 @@
-/* These are first frames from the same WebGL scene. A browser with WebGL
-   only requests its opening pose, displayed while the textures load. */
-html:not(.flying) #space,
-html:not(.flying) .instruments {
+/* Reserve the final layout while the browser restores scroll and loads fonts.
+   The still compositions are for the non-WebGL layout only. */
+html.preparing :is(.site-header, main) {
   visibility: hidden;
+}
+/* The browser must not use a parallax-transformed element as its scroll anchor. */
+.launch,
+.contact-copy {
+  overflow-anchor: none;
+}
+html:not(.flying) #space {
+  opacity: 0;
 }
 html:not(.flying) .instruments {
   display: none;
 }
+html.flying :is(#space, .instruments, .tools) {
+  transition: opacity 240ms ease-out;
+}
+@starting-style {
+  html.flying :is(.instruments, .tools, .invite) {
+    opacity: 0;
+  }
+}
 /* Keep the pilot in the same part of the frame while preserving the
    proportions of the globe on everything from phones to ultrawide monitors. */
-html:not(.flying) {
+html.simple {
   --opening: url("/flight/home.webp");
   --landing: url("/flight/contact.webp");
   --pilot: 70% 52%;
 }
 @media (min-aspect-ratio: 2/1) {
-  html:not(.flying) {
+  html.simple {
     --opening: url("/flight/home-wide.webp");
     --landing: url("/flight/contact-wide.webp");
     --pilot: 70% 36%;
   }
 }
 @media (max-aspect-ratio: 4/3) {
-  html:not(.flying) {
+  html.simple {
     --opening: url("/flight/home-compact.webp");
     --landing: url("/flight/contact-compact.webp");
   }
 }
 @media (max-aspect-ratio: 1/1) {
-  html:not(.flying) {
+  html.simple {
     --opening: url("/flight/home-tablet.webp");
     --landing: url("/flight/contact-tablet.webp");
     --pilot: 50% 67%;
   }
 }
 @media (max-aspect-ratio: 2/3) {
-  html:not(.flying) {
+  html.simple {
     --landing: url("/flight/contact-phone.webp");
   }
 }
 @media (max-aspect-ratio: 3/5) {
-  html:not(.flying) {
+  html.simple {
     --opening: url("/flight/home-phone.webp");
   }
 }
-html:not(.flying) .launch {
+html.simple .launch {
   background: var(--opening) var(--pilot) / cover no-repeat;
 }
 html.simple .with-motion,

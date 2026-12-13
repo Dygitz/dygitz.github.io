@@ -30,6 +30,16 @@ function switchLayout(still: boolean) {
   window.scrollTo(0, scrollPosition(at, positions()));
 }
 
+// The browser can restore scroll a second time just after the load event.
+// Starting TextureLoader earlier would hold that event open for the map.
+async function waitForLayout() {
+  if (document.readyState !== "complete") {
+    await new Promise((resolve) => window.addEventListener("load", resolve, { once: true }));
+  }
+  await document.fonts.ready;
+  await new Promise(requestAnimationFrame);
+}
+
 export async function boot() {
   let moving = false;
   const navigationState = navigation(() => moving && root.classList.contains("flying"));
@@ -48,6 +58,7 @@ export async function boot() {
   function showStill() {
     navigationState.stop();
     switchLayout(true);
+    root.classList.remove("preparing");
     for (const element of document.querySelectorAll<HTMLElement>(
       ".launch,.contact-copy,#experience .work",
     )) {
@@ -61,7 +72,13 @@ export async function boot() {
       antialias: false,
       powerPreference: "high-performance",
     });
-    if (!gl) return showStill();
+    if (!gl) {
+      // Restore directly into the shorter document on a still-only visit.
+      root.classList.add("simple");
+      await waitForLayout();
+      root.classList.remove("preparing");
+      return;
+    }
     canvas.addEventListener("webglcontextlost", showStill);
     const renderer = new WebGLRenderer({ canvas, context: gl, antialias: false, alpha: false });
     renderer.autoClear = false;
@@ -83,20 +100,10 @@ function prepare<T>(factory: () => T, timeout: number) {
 }
 
 async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<typeof navigation>) {
-  const loader = new TextureLoader();
-  const [noise, map] = await Promise.all(
-    ["/flight/noise.webp", "/flight/earth-data.webp"].map((url) => loader.loadAsync(url)),
-  );
   const kit = { paint: enamel(), light: makeGlow() };
   const stage = new Stage(kit);
-  const sky = makeSky(noise, renderer.domElement);
-  const surface = makeSurface(renderer);
-  const music = makeMusic(renderer.domElement);
-  const earth = makeGlobe(map, kit);
-  const probe = makeProbe(stage);
-  const path = makeFlightPath(stage);
-  const corridor = makeCorridor(stage, noise);
   const canvas = renderer.domElement;
+  const aboutTitle = document.getElementById("about-title")!;
   const contact = document.querySelector<HTMLElement>(".contact-copy")!;
   const work = document.querySelector<HTMLElement>("#experience .work")!;
   let time = 0,
@@ -110,6 +117,7 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
     resized = true;
   let width = 0,
     height = 0,
+    aboutTitleY = 0,
     aspect = 1,
     stops: number[] = [];
   let point: Place = locations.Waterloo;
@@ -134,11 +142,59 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
   function measure() {
     resized = false;
     stops = measurePath(window.innerHeight);
+    aboutTitleY = aboutTitle.getBoundingClientRect().top + scrollY;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     aspect = width / height;
     stage.resize(aspect);
   }
+  function positionCopy(p: number, moving: boolean) {
+    const phone = aspect <= 1;
+    work.style.opacity = String(!moving || phone ? 1 : 1 - smooth(3.285, 3.397, p));
+    if (phone)
+      work.style.setProperty(
+        "--flight-top",
+        Math.max(0, scrollY - stops[2] - 0.035 * height) + "px",
+      );
+    else work.style.removeProperty("--flight-top");
+    const arrival = smooth(5.65, 5.91, p);
+    contact.style.setProperty(
+      "--descent-y",
+      -clamp(stops[6] - scrollY, 0, 0.35 * height) * 0.93 + "px",
+    );
+    contact.style.setProperty("--descent-a", arrival.toString());
+    contact.classList.toggle("approaching", moving && p < 5.71);
+    launch.classList.toggle("departed", moving && p > 0.475);
+    launch.style.transform = moving
+      ? "translateY(" + Math.min(window.scrollY, height) * 0.26 + "px)"
+      : "";
+    launch.style.opacity = String(moving ? clamp(1.52 - p * 3.1) : 1);
+  }
+
+  // Keep the text in its final position even if the reader scrolls while
+  // WebGL loads. The render loop takes over with the same parallax math.
+  function position() {
+    measure();
+    positionCopy(readPath(scrollY, stops), root.dataset.motion === "on");
+  }
+  await waitForLayout();
+  const loading = new AbortController();
+  window.addEventListener("scroll", position, { passive: true, signal: loading.signal });
+  window.addEventListener("resize", position, { signal: loading.signal });
+  position();
+  root.classList.remove("preparing");
+  const loader = new TextureLoader();
+  const [noise, map] = await Promise.all([
+    loader.loadAsync("/flight/noise.webp"),
+    loader.loadAsync("/flight/earth-data.webp"),
+  ]).finally(() => loading.abort());
+  const sky = makeSky(noise, renderer.domElement);
+  const surface = makeSurface(renderer);
+  const music = makeMusic(renderer.domElement);
+  const earth = makeGlobe(map, kit);
+  const probe = makeProbe(stage);
+  const path = makeFlightPath(stage);
+  const corridor = makeCorridor(stage, noise);
   const getProjects = prepare(() => makeProjects(stage, invalidate), 1150);
   const getLanding = prepare(() => makeLanding(stage), 1850);
   const job = makeLogbook(invalidate);
@@ -183,12 +239,10 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
     y = damp(y, pointerY, 4.8, dt);
     const tour = navigationState.current();
     const target = tour?.progress ?? readPath(window.scrollY, stops);
-    progress =
-      tour || !moving || !root.classList.contains("flying")
-        ? target
-        : damp(progress, target, 18, dt);
+    const opening = !root.classList.contains("flying");
+    progress = tour || !moving || opening ? target : damp(progress, target, 18, dt);
     if (Math.abs(progress - target) < 0.0001) progress = target;
-    speed = damp(speed, clamp((Math.abs(progress - lastProgress) / dt) * 1.2), 6, dt);
+    speed = opening ? 0 : damp(speed, clamp((Math.abs(progress - lastProgress) / dt) * 1.2), 6, dt);
     lastProgress = progress;
     const p = progress;
     const rig = measureCamera(p);
@@ -196,6 +250,7 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
     const f: Frame = {
       p,
       tour,
+      aboutTitleY: aboutTitleY - scrollY,
       workTop: (stops[2] - scrollY) / height,
       aspect,
       width,
@@ -219,32 +274,14 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
     path.update(f, getProjects(p > 3.2)?.(f));
     corridor(f);
     getLanding(p > 5)?.(f);
-    work.style.opacity = String(!moving || f.phone ? 1 : 1 - smooth(3.285, 3.397, p));
-    if (f.phone)
-      work.style.setProperty(
-        "--flight-top",
-        Math.max(0, scrollY - stops[2] - 0.035 * height) + "px",
-      );
-    else work.style.removeProperty("--flight-top");
-    const arrival = smooth(5.65, 5.91, p);
-    contact.style.setProperty(
-      "--descent-y",
-      -clamp(stops[6] - scrollY, 0, 0.35 * height) * 0.93 + "px",
-    );
-    contact.style.setProperty("--descent-a", arrival.toString());
-    contact.classList.toggle("approaching", moving && p < 5.71);
-    launch.classList.toggle("departed", moving && p > 0.475);
-    launch.style.transform = moving
-      ? "translateY(" + Math.min(window.scrollY, height) * 0.26 + "px)"
-      : "";
-    launch.style.opacity = String(moving ? clamp(1.52 - p * 3.1) : 1);
+    positionCopy(p, moving);
     surface.begin(width, height, now, elapsed, speed > 0.115, moving);
     sky(renderer, f, sun);
     earth.draw(renderer);
     renderer.clearDepth();
     renderer.render(stage.world, stage.camera);
     surface.present();
-    if (!root.classList.contains("flying")) {
+    if (opening) {
       root.classList.remove("simple");
       root.classList.add("flying");
       resize();

@@ -87,7 +87,7 @@ import { contact } from "../data/contact";
     height: max(22rem, 100dvh);
     text-align: center;
   }
-  :global(.flying[data-motion="on"]) .contact-copy {
+  :global(html:not(.simple)[data-motion="on"]) .contact-copy {
     transform: translateY(var(--descent-y, 0px));
     opacity: var(--descent-a, 1);
   }
