@@ -20,6 +20,7 @@ export interface Frame {
   moving: boolean;
   tour?: Journey;
   point: Place;
+  aboutTitleY: number;
   workTop: number;
 }
 

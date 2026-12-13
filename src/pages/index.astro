@@ -2,6 +2,9 @@
 import "@fontsource-variable/archivo/standard.css";
 import "@fontsource-variable/outfit";
 import "@fontsource/ibm-plex-mono/latin-500.css";
+import archivo from "@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url";
+import outfit from "@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url";
+import plex from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url";
 import "../styles/global.css";
 import "../styles/flight-fallback.css";
 import Header from "../components/Header.astro";
@@ -26,11 +29,14 @@ const socialImage = new URL("/flight/social.jpg", Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       const page = document.documentElement;
-      page.classList.remove("simple");
+      page.classList.replace("simple", "preparing");
       addEventListener("load", () => {
-        if (!page.dataset.motion) page.classList.add("simple");
+        if (!page.dataset.motion) page.classList.replace("preparing", "simple");
       });
     </script>
+    {[archivo, outfit, plex].map((href) => (
+      <link rel="preload" as="font" type="font/woff2" href={href} crossorigin="anonymous" />
+    ))}
     <meta name="theme-color" content="#06091b" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

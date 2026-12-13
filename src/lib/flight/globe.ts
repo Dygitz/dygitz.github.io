@@ -152,8 +152,8 @@ export function makeGlobe(map: Texture, kit: Kit) {
   const rotationY = new Spin(5, 3.1);
   let pitch = 0,
     centeringPitch = false,
-    lat = 43,
-    lon = -80;
+    lat = 0,
+    lon = 0;
   let origin: Place | undefined;
   let radius = 0;
   const layout = { x: 0, y: 0, r: 0 };
@@ -165,6 +165,10 @@ export function makeGlobe(map: Texture, kit: Kit) {
 
   function prepare(f: Frame, satellite?: ProbePose) {
     const { p, phone, aspect } = f;
+    if (!origin) {
+      lat = f.point.lat;
+      lon = f.point.lon;
+    }
     if (origin !== f.point) {
       origin = f.point;
       home();
@@ -301,14 +305,12 @@ export function makeGlobe(map: Texture, kit: Kit) {
     const grip = p > 0.62 && p < 3.225 && (!phone || p < 1.216 || p > 1.68);
     labelButton.hidden = !grip;
     if (grip) {
-      labelButton.style.cssText =
-        "left:" +
-        layout.x * 100 +
-        "%;top:" +
-        layout.y * 100 +
-        "%;width:" +
-        radius * f.height * 2 +
-        "px";
+      // The globe follows the camera, but the title follows native scroll.
+      // Check the actual gap too, so a fast swipe can't push them together.
+      const room = f.aboutTitleY - (layout.y + radius + 0.016) * f.height;
+      const settled = 1 - smooth(0.02, phone ? 0.09 : 0.16, Math.abs(p - 1));
+      const hint = phone ? settled * smooth(19, 27, room) : settled;
+      labelButton.style.cssText = `left:${layout.x * 100}%;top:${layout.y * 100}%;width:${radius * f.height * 2}px;--hint:${hint}`;
     }
     return sun;
   }
