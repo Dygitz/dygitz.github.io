@@ -4,120 +4,93 @@ import Arrow from "./Arrow.astro";
 ---
 
 <section id="about" aria-labelledby="about-title">
-  <div class="planet" aria-hidden="true">
-    <img src="/orbit/saturn.webp" loading="lazy" width="1254" height="1254" alt="" draggable="false" />
-    <canvas id="saturn" width="512" height="512"></canvas>
-  </div>
-  <div class="about-copy">
-    <h2 class="section-title" id="about-title">About me<span class="period">.</span></h2>
+  <div class="copy">
+    <h2 class="section-title" id="about-title">
+      About me
+    </h2>
     <AboutBio />
-    <a href="#experience">My experience <Arrow direction="down" /></a>
+    <a href="#experience">
+      My experience <Arrow direction="down" />
+    </a>
+  </div>
+  <div class="turn" aria-hidden="true">
+    <svg viewBox="0 0 30 16" width="30" fill="none" stroke="currentColor" stroke-width="1.3">
+      <path d="M7 2 2 6l5 4M2 6h19m2 0 5 4-5 4m5-4H10" />
+    </svg>{" "}
+    Spin the globe
   </div>
 </section>
-
-<script>
-  import { setupSaturn } from "../lib/saturn";
-  setupSaturn(document.querySelector<HTMLCanvasElement>("#saturn")!);
-</script>
-
 <style>
   #about {
     position: relative;
-    display: grid;
-    grid-template-columns: 57% 38%;
+    display: flex;
     align-items: center;
-    max-width: 137.5rem;
-    margin-inline: auto;
+    padding: var(--header-height) 0;
     min-height: 100svh;
-    padding-block: var(--section-gap) calc(var(--section-gap) * .7);
   }
-
-  .planet {
-    --size: min(57.5vw, max(97svh, 45rem), 78rem);
-    position: absolute;
-    left: 26.7%;
-    top: 51%;
-    width: var(--size);
-    aspect-ratio: 1;
-    margin: calc(var(--size) / -2);
-    user-select: none;
+  .copy {
+    margin-left: 54%;
+    width: 38%;
   }
-
-  .planet img, .planet canvas {
-    width: 100%;
-    height: 100%;
+  h2 {
+    margin-bottom: 0.36em;
   }
-
-  .planet img {
-    mix-blend-mode: screen;
-    mask-image: linear-gradient(90deg, transparent, black 9%);
-    transition: opacity .55s;
-  }
-  .planet:has(.live) img { opacity: 0; }
-
-  .planet canvas {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    pointer-events: none;
-    touch-action: pan-y;
-    transition: opacity .55s;
-  }
-  .planet canvas.live { opacity: 1; cursor: grab; pointer-events: auto; }
-  .planet canvas.live:active { cursor: grabbing; }
-
-  .about-copy {
-    position: relative;
-    grid-column: 2;
-    max-width: 45rem;
-  }
-
-  h2 { margin-bottom: .28em; }
-  .about-copy > a {
+  a {
+    margin-top: 1.6em;
     display: inline-flex;
+    gap: 0.45em;
     align-items: center;
-    gap: .3em;
+    font-weight: 550;
     min-height: 44px;
-    margin-top: 1.32em;
-    font-size: clamp(1.15rem, 1.8vw, 2rem);
-    font-weight: 620;
-    letter-spacing: -.016em;
+    font-size: clamp(1rem, 1.3vw, 1.46rem);
   }
-
-  .about-copy > a :global(svg) {
-    color: var(--orange);
-    transition: transform 200ms var(--ease-out);
+  a svg {
+    color: var(--accent);
   }
-
-  .about-copy > a:hover :global(svg) { transform: translateY(.2em); }
-
-  @media (max-width: 1000px) {
-    #about { grid-template-columns: 52% 43%; }
-    .planet { left: 21%; --size: 61vw; }
+  .turn {
+    position: absolute;
+    display: none;
+    left: 25.5%;
+    bottom: 4.9svh;
+    transform: translateX(-50%);
+    gap: 0.85em;
+    align-items: center;
+    font: 500 0.72rem var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
   }
-
-  @media (max-width: 760px), (max-aspect-ratio: 9/10) and (max-width: 1100px) {
+  :global(.flying) .turn {
+    display: flex;
+  }
+  @media (max-aspect-ratio: 1/1) {
     #about {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      padding-block: 3rem 1rem;
+      padding: 53svh var(--gutter) 8svh;
     }
-    .planet {
+    .copy {
+      width: 100%;
+      margin: 0;
+    }
+    .turn {
+      bottom: auto;
+      top: 47.7svh;
+      left: 50%;
+      font-size: 0.63rem;
+    }
+    .copy {
       position: relative;
-      width: min(106vw, 30rem);
-      left: auto;
-      top: auto;
-      margin: -.6rem 0 -1rem;
     }
-    .about-copy { width: var(--content-width); }
-    h2 { margin-bottom: .5em; }
   }
-
-  @media (max-aspect-ratio: 9/10) and (min-width: 761px) and (max-width: 1100px) {
-    #about { padding-block: 5rem 2rem; }
-    .planet { width: min(85vw, 52svh); }
-    .about-copy { width: 83vw; }
-    h2 { font-size: 8vw; margin-bottom: .32em; }
+  @media (max-height: 570px) and (orientation: landscape) {
+    #about {
+      padding-top: calc(var(--header-height) + 1rem);
+      padding-bottom: 1.5rem;
+    }
+    a {
+      margin-top: 1em;
+      font-size: 0.94rem;
+    }
+    .turn {
+      font-size: 0.59rem;
+    }
   }
 </style>

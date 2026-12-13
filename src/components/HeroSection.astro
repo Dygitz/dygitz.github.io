@@ -1,412 +1,294 @@
 ---
-import { contact } from "../data/contact";
 import Arrow from "./Arrow.astro";
+import Mark from "./Mark.astro";
 import SocialLinks from "./SocialLinks.astro";
-import StarField from "./StarField.astro";
-import Tether from "./Tether.astro";
-
-const scenes = [
-  { id: "earth", name: "Spacewalk above Earth", subject: "astronaut" },
-  { id: "mars", name: "Satellite over Mars", subject: "probe" },
-  { id: "black-hole", name: "Edge of a black hole" },
-];
+import { contact } from "../data/contact";
 ---
 
-<section id="home" aria-labelledby="hero-name">
-  <div class="stage" aria-hidden="true">
-    {scenes.map(({ id, name, subject }, i) => (
-      <div class:list={["scene", id, { active: i === 0 }]} data-scene={name}>
-        <div class="environment">
-          <picture>
-            <source media="(max-aspect-ratio: 9/10)" data-srcset={`/orbit/${id}-portrait.webp`} srcset={i === 0 ? "/orbit/earth-portrait.webp" : undefined} />
-            <img
-              width="1586" height="992" alt=""
-              src={i === 0 ? "/orbit/earth.webp" : undefined}
-              data-src={`/orbit/${id}.webp`}
-              fetchpriority={i === 0 ? "high" : "low"}
-            />
-          </picture>
-          {id === "black-hole" && <canvas id="accretion"></canvas>}
-        </div>
-        {subject && (
-          <div class="subject">
-            {i === 0 && <Tether />}
-            <img class="figure" width="1254" height="1254" alt="" draggable="false"
-              src={i === 0 ? "/orbit/astronaut.webp" : undefined}
-              data-src={`/orbit/${subject}.webp`}
-              fetchpriority={i === 0 ? "high" : "low"}
-            />
-            <div class="reflection"></div>
-          </div>
-        )}
+<section id="home" aria-labelledby="name">
+  <div class="launch">
+    <div class="intro">
+      <h1 id="name">
+        Dominik
+        <br />
+        <span class="last-name">Ritz</span>
+        <span class="star">
+          <Mark />
+        </span>
+      </h1>
+      <p>
+        Software Engineer <span class="divider"></span> <span>University of Waterloo</span>
+      </p>
+      <div class="actions">
+        <a href="#about" class="button primary">
+          <span class="with-motion">Start flight</span>
+          <span class="no-motion">Explore</span> <Arrow direction="down" />
+        </a>
+        <a class="resume" href={contact.resume} target="_blank" rel="noopener noreferrer">
+          Résumé <Arrow />
+        </a>
       </div>
-    ))}
-    <StarField />
-  </div>
-
-  <div class="intro">
-    <h1 id="hero-name">Dominik <br /><span class="surname">Ritz</span><span class="period">.</span></h1>
-    <p>Software Engineer <span class="period">/</span> <span class="school">University of Waterloo</span></p>
-    <div class="hero-links">
-      <a class="pill resume" href={contact.resume} aria-label="View résumé (PDF, opens in a new tab)" target="_blank" rel="noopener noreferrer">
-        Résumé <Arrow />
-      </a>
+    </div>
+    <div class="invite" aria-hidden="true">
+      <svg
+        viewBox="0 0 110 72"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.75"
+      >
+        <path d="M105 65C86 69 55 56 56 40c1-19 21-15 17-1C71 50 39 49 6 10M8 27 5 8l19 3" />
+      </svg>
+      <span>Drag me</span>
+    </div>
+    <div class="home-socials">
       <SocialLinks email />
     </div>
-  </div>
-
-  <div class="scene-controls">
-    <button id="motion" type="button" aria-pressed="false">
-      <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true">
-        <path class="pause" d="M5 3h4v18H5zM15 3h4v18h-4z"/>
-        <path class="play" d="M5 2.5 21 12 5 21.5Z"/>
-      </svg>
-      <span>Motion <span id="motion-state">off</span></span>
-    </button>
     <a class="explore" href="#about" aria-label="Scroll to explore">
-      <span>Scroll to explore</span> <Arrow direction="down" />
+      <svg
+        width="18"
+        height="28"
+        viewBox="0 0 18 28"
+        fill="none"
+        stroke="currentColor"
+        aria-hidden="true"
+      >
+        <rect x="1" y="1" width="16" height="26" rx="8" stroke-width="1.6" />
+        <path d="M9 7v5" stroke-linecap="round" stroke-width="2" />
+      </svg>{" "}
+      Scroll to explore
     </a>
-    <div class="switcher" role="group" aria-label="Space scenes">
-      <span class="count" aria-hidden="true"><span class="current">01</span> / {String(scenes.length).padStart(2, "0")}</span>
-      <span class="sr-only" role="status" id="scene-status">Spacewalk above Earth</span>
-      <button type="button" class="circle" aria-label="Previous scene" data-step="-1"><Arrow direction="left" /></button>
-      <button type="button" class="circle" aria-label="Next scene" data-step="1"><Arrow direction="right" /></button>
-    </div>
   </div>
 </section>
 
-<script>
-  import { setupScenes } from "../lib/scenes";
-  setupScenes(document.getElementById("home")!);
-</script>
-
 <style>
   #home {
+    height: 142svh;
+    min-height: 42rem;
+  }
+  .launch {
+    height: max(100svh, 36rem);
     position: relative;
-    height: max(34rem, 100svh);
-    isolation: isolate;
-    overflow: clip;
   }
-
-  .stage, .scene, .environment {
-    position: absolute;
-    inset: 0;
-    user-select: none;
-    pointer-events: none;
-  }
-
-  .stage {
-    z-index: -1;
-    background: var(--space);
-  }
-
-  .stage::after {
-    content: "";
-    position: absolute;
-    inset: 76% 0 0;
-    background: linear-gradient(transparent, var(--space));
-    opacity: .46;
-    transition: opacity .38s;
-  }
-
-  :global(.scrolled ~ main) .stage::after { opacity: 1; }
-
-  .scene {
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 640ms ease-in-out, visibility 0s 660ms;
-  }
-
-  .scene.active {
-    opacity: 1;
-    visibility: visible;
-    transition-delay: 0s;
-  }
-
-  .environment {
-    inset: -1.5%;
-    transform: translate3d(var(--sky-x, 0), var(--sky-y, 0), 0) scale(var(--approach, 1));
-    transform-origin: 64% 35%;
-  }
-
-  .environment img, #accretion {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 1.25s var(--ease-out);
-  }
-
-  .scene:not(.active) .environment :is(img, canvas) { transform: scale(1.12); }
-  .black-hole img, #accretion { object-position: 66% 50%; }
-  #accretion { mix-blend-mode: screen; }
-  :global(html:not([data-motion="on"])) #accretion { display: none; }
-  .black-hole .environment { mask-image: linear-gradient(#0006, #000 18%); }
-
-  .subject {
-    z-index: 1;
-    position: absolute;
-    width: min(48.4vw, 77svh);
-    aspect-ratio: 1;
-    top: 50%;
-    left: 68%;
-    translate: -50% -50%;
-    transform: translate3d(var(--drift-x, 0), var(--drift-y, 0), 0) rotate(var(--roll, 0deg));
-    transition: scale 1.18s var(--ease-out), opacity .6s;
-    transform-origin: 56% 45%;
-  }
-
-  .scene:not(.active) .subject { scale: .67; opacity: 0; }
-  .scene:not(.active) .figure { pointer-events: none; }
-  .mars .subject { left: 72%; width: min(42vw, 68svh); }
-
-  .figure {
-    position: absolute;
-    width: 100%;
-    height: auto;
-    pointer-events: auto;
-    touch-action: pan-y;
-  }
-
-  :global([data-motion="on"]) .figure { cursor: grab; }
-  :global([data-motion="on"]) .figure:active { cursor: grabbing; }
-
-  .reflection {
-    position: absolute;
-    top: 9.7%;
-    left: 57%;
-    width: 24%;
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle, white 0 1%, #ffba58ac 4%, #fe67123d 20%, transparent 67%);
-    mix-blend-mode: screen;
-    animation: glint 5s ease-in-out infinite alternate;
-  }
-
-  .reflection::after {
-    position: absolute;
-    content: "";
-    width: 120%;
-    height: 1.2%;
-    left: -10%;
-    top: 49%;
-    background: linear-gradient(90deg, transparent, #ff864833, #ffe3c9, #ff864833, transparent);
-    rotate: -4deg;
-  }
-
-  .mars .reflection { top: 76%; left: 15%; }
-
   .intro {
     position: absolute;
-    top: 45%;
-    left: 7.7%;
+    left: var(--gutter);
+    top: 49.5%;
     transform: translateY(-50%);
     width: fit-content;
-    pointer-events: none;
+    perspective: 60rem;
   }
-
-  .intro > * { pointer-events: auto; }
-
   h1 {
-    margin: 0 0 0 -.052em;
-    font-size: min(10vw, 16.4svh);
-    line-height: .84;
-    letter-spacing: -.02em;
-    font-weight: 775;
+    font-size: min(10.65vw, 17.3svh);
+    line-height: 0.848;
+    font-weight: 805;
+    margin-left: -0.054em;
+    letter-spacing: -0.059em;
+    font-stretch: 101%;
   }
-
-  .surname { letter-spacing: -.006em; }
-  h1 .period { margin-left: .01em; font-size: 1.06em; line-height: 0; }
-
+  .last-name {
+    letter-spacing: -0.035em;
+  }
+  .star {
+    display: inline-flex;
+    font-size: 0.468em;
+    margin-left: 0.27em;
+    vertical-align: 0.38em;
+    color: var(--accent);
+  }
+  .star :global(svg) {
+    animation: rotate 32s linear infinite;
+  }
+  @keyframes rotate {
+    to {
+      transform: rotate(1turn);
+    }
+  }
   p {
-    margin-block: clamp(1.25rem, 1.6vw, 2.25rem) 0;
     display: flex;
     align-items: center;
-    gap: .42em;
-    font-size: clamp(1rem, min(1.75vw, 2.9svh), 2rem);
-    font-weight: 500;
-    letter-spacing: -.018em;
-    line-height: 1.32;
-    white-space: nowrap;
+    gap: 0.65em;
+    margin-block: clamp(1.25rem, 3.7svh, 3.75rem) 0;
+    font-size: clamp(1rem, 1.55vw, 1.92rem);
+    font-weight: 510;
+    letter-spacing: -0.022em;
+    text-shadow: 0 1px 10px #030716;
   }
-
-  .school { color: #c4cbe0; font-weight: 440; }
-
-  .hero-links {
+  p span:last-child {
+    color: #c2c7d9;
+    font-weight: 400;
+  }
+  .divider {
+    width: 1px;
+    height: 0.94em;
+    transform: rotate(17deg);
+    background: var(--accent);
+  }
+  .actions {
     display: flex;
+    gap: 2.1em;
     align-items: center;
-    gap: clamp(1rem, 1.75vw, 2.25rem);
-    margin-top: clamp(1.5rem, min(2.5vw, 4svh), 3rem);
+    margin-top: clamp(1.52rem, 4.8svh, 4.2rem);
+    font-size: clamp(1rem, 1.25vw, 1.62rem);
   }
-
   .resume {
-    border-color: var(--paper);
-    background: var(--paper);
-    color: #08152c;
-    font-size: clamp(1.06rem, min(1.54vw, 2.7svh), 1.75rem);
-    font-weight: 610;
-    padding: .65em 1.34em;
-  }
-
-  .resume:hover, .resume:focus-visible {
-    background: #ff7136;
-    border-color: #ff7136;
-    color: var(--space);
-    transform: translateY(-.1em);
-  }
-
-  .scene-controls {
-    position: absolute;
-    inset: auto var(--edge) max(1.25rem, 3.2svh, env(safe-area-inset-bottom));
-    display: grid;
-    align-items: center;
-    grid-template-columns: 1fr auto 1fr;
-    color: white;
-    font: 500 clamp(.75rem, .97vw, 1.1rem) / 1 var(--mono);
-    text-transform: uppercase;
-    letter-spacing: .105em;
-    text-shadow: 0 1px 6px #010c22;
-  }
-
-  #motion, .explore, .switcher {
     display: inline-flex;
     align-items: center;
-    gap: .83em;
-  }
-
-  #motion, .explore {
-    justify-self: start;
+    gap: 0.43em;
     min-height: 44px;
-    transition: color 220ms;
+    font-weight: 540;
+    transition: color 0.3s;
   }
-
-  #motion { text-transform: uppercase; }
-  #motion svg { color: var(--orange); width: 1.38em; height: 1.38em; }
-  [aria-pressed="true"] .play, [aria-pressed="false"] .pause { display: none; }
-  #motion:hover, .explore:hover { color: #ff915f; }
-  .explore :global(svg) { font-size: 1.5em; animation: cue 2.2s ease-in-out infinite; }
-
-  .switcher { justify-self: end; letter-spacing: .055em; }
-  .switcher[aria-busy] .current { color: var(--orange); }
-  #scene-status:not(.sr-only) {
+  .resume:hover {
+    color: var(--accent);
+  }
+  .home-socials {
     position: absolute;
-    bottom: calc(100% + .5rem);
-    right: 0;
-    padding: .85em 1em;
-    border-radius: .5rem;
-    background: var(--space);
-    font-size: .8rem;
-    letter-spacing: 0;
-    text-transform: none;
+    left: calc(var(--edge) - 9px);
+    bottom: var(--bottom);
+    display: flex;
   }
-  .switcher button { background: rgb(0 10 23 / 25%); }
-  .switcher button:is(:hover, :focus-visible) { background: var(--paper); }
-  .count { margin-right: .8em; color: #d4daea; white-space: nowrap; }
-  .current { color: white; }
-
-  @keyframes cue { 50% { transform: translateY(4px); } }
-  @keyframes glint { 0% { opacity: .46; } 100% { opacity: 1; } }
-
-  @media (min-aspect-ratio: 2/1) {
-    .earth .environment img { object-position: 50% 20%; }
-    .intro { left: 12%; }
-    .stage::after { opacity: .76; }
+  .explore {
+    position: absolute;
+    bottom: var(--bottom);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 1.15em;
+    height: 44px;
+    font: 500 clamp(0.65rem, 0.82vw, 0.9rem) var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    text-shadow: 0 1px 8px #06081c;
   }
-
-  @media (aspect-ratio > 9/10) and (max-aspect-ratio: 3/2) {
-    .black-hole img, #accretion { object-position: 55% center; }
-    .black-hole .environment {
-      mask-image: linear-gradient(#0006, black 18%), linear-gradient(95deg, #0003 30%, black 56%);
-      mask-composite: intersect;
+  .explore svg {
+    width: 1.26em;
+  }
+  .explore path {
+    animation: explore 2s infinite;
+  }
+  @keyframes explore {
+    0%,
+    100% {
+      transform: translateY(0);
     }
-    .stage::after { opacity: .76; }
-  }
-
-  @media (max-aspect-ratio: 6/5) and (aspect-ratio > 9/10) {
-    .intro { left: 5.6%; }
-    .subject { width: 53vw; left: 71%; }
-    .earth .environment img, .mars .environment img { object-position: 40% center; }
-  }
-
-  @media (max-aspect-ratio: 9/10) {
-    #home { height: max(35rem, 100svh); }
-    .stage::after { opacity: .68; }
-    .intro { left: var(--edge); top: 27%; }
-    h1 { font-size: min(17vw, 8.6svh); }
-    p { font-size: clamp(.78rem, min(3.9vw, 2.15svh), 1.6rem); margin-top: 1.07em; }
-    .hero-links {
-      --icon-size: clamp(1.33rem, 5.1vw, 1.87rem);
-      --icon-space: clamp(0rem, .65vw, .7rem);
-      margin-top: clamp(.94rem, 2.3svh, 2rem);
-      gap: 3.4vw;
+    60% {
+      transform: translateY(5px);
     }
-    .resume { font-size: clamp(.94rem, 3.66vw, 1.3rem); padding: .68em 1.3em; }
-    .subject { width: min(89vw, 46svh); top: 63.5%; left: 48%; }
-    .mars .subject { width: min(79vw, 40svh); left: 52%; top: 64%; }
-    .environment img, #accretion { object-position: center 62%; }
   }
-
-  @media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 9/10) {
-    .subject { top: 65.5%; width: 45svh; }
+  .invite {
+    position: absolute;
+    top: 66%;
+    left: 84%;
+    display: none;
+    align-items: end;
+    color: #f9fbff;
+    font: 500 clamp(0.65rem, 0.84vw, 1rem) var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.085em;
+    text-shadow: 0 1px 9px #000;
   }
-
-  @media (max-aspect-ratio: 9/10) and (max-height: 740px) {
-    .subject { top: 66%; width: min(89vw, 44svh); }
-    .hero-links { margin-top: .72rem; }
+  :global(.flying:not(.touched)) .invite {
+    display: flex;
   }
-
-  @media (max-width: 760px) {
-    .scene-controls {
-      inset-inline: var(--edge);
-      bottom: max(env(safe-area-inset-bottom), 2.1svh);
-      font-size: clamp(.62rem, 2.55vw, .8rem);
-      letter-spacing: .06em;
+  :global(.site-header.scrolled ~ main) :is(.invite, .explore, .home-socials) {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .invite,
+  .explore,
+  .home-socials {
+    transition: opacity 0.2s;
+  }
+  .invite svg {
+    width: clamp(3.3rem, 5.1vw, 6.3rem);
+    margin-bottom: 0.3em;
+    margin-right: 0.57em;
+  }
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) and (orientation: portrait) {
+    .launch {
+      height: max(100svh, 32rem);
     }
-    .switcher { gap: .8em; }
-    .switcher .circle { width: 36px; position: relative; }
-    .switcher .circle::before { content: ""; position: absolute; inset: -5px; }
-    .count { margin-right: .15em; }
-    .explore { justify-content: center; width: 44px; font-size: .89rem; }
-    .explore span { display: none; }
-  }
-
-  @media (max-width: 365px) {
-    .scene-controls { grid-template-columns: 1fr auto auto; }
-    .switcher { gap: .65em; }
-    .count { margin-right: 0; letter-spacing: 0; }
-  }
-
-  @media (aspect-ratio > 9/10) and (max-width: 760px), (max-height: 550px) and (orientation: landscape) {
-    #home { height: max(100svh, 20rem); }
-    .stage::after { inset-block-start: 66%; opacity: .95; }
-    .black-hole .environment {
-      mask-image: linear-gradient(#0003, black 30%), linear-gradient(91deg, #0005 39%, black 55%);
-      mask-composite: intersect;
+    .intro {
+      left: var(--edge);
+      top: 13%;
+      transform: none;
     }
-    .earth .environment img, .mars .environment img { object-position: 27% 18%; }
-    .intro { top: 48%; left: 5.5%; }
-    h1 { font-size: min(10.2vw, 15.4svh); }
-    p { font-size: max(.75rem, 1.85vw); margin-top: .85em; text-shadow: 0 1px 4px var(--space); }
-    .hero-links {
-      margin-top: 1.3vw;
-      gap: .62rem;
-      --icon-size: 1.3rem;
-      --icon-space: 0rem;
-      filter: drop-shadow(0 1px 3px var(--space));
+    h1 {
+      font-size: min(19.8vw, 10.93svh);
+      line-height: 0.847;
     }
-    .resume { font-size: .9rem; padding: .6em 1.1em; }
-    .scene-controls { bottom: .65rem; }
-    .subject { left: 71%; width: min(50vw, 69svh); }
-    .switcher .circle { width: 35px; }
+    p {
+      font-size: clamp(0.86rem, 3.85vw, 1.54rem);
+      margin-top: 2.55svh;
+      gap: 0.54em;
+    }
+    .actions {
+      font-size: clamp(0.94rem, 3.99vw, 1.36rem);
+      margin-top: 2.6svh;
+      gap: 1.9em;
+    }
+    .invite {
+      top: 76%;
+      left: 73%;
+      font-size: 0.61rem;
+      flex-direction: column;
+      gap: 0.52em;
+    }
+    .invite svg {
+      width: 2.4rem;
+      margin: 0;
+    }
+    .explore {
+      display: none;
+    }
   }
-
-  @media (max-width: 640px) and (orientation: landscape) {
-    .intro { top: 46%; }
-    .earth .environment { right: -12%; }
-    .hero-links { gap: 0; }
-    .hero-links :global(.socials a) { width: 38px; }
-    .subject { left: 75%; }
-    .scene-controls { bottom: .22rem; }
+  @media (max-width: 365px), (max-height: 633px) and (orientation: portrait) {
+    .intro {
+      top: 12%;
+    }
+    h1 {
+      font-size: min(19.8vw, 10.77svh);
+    }
+    p {
+      font-size: clamp(0.81rem, 3.7vw, 0.92rem);
+    }
+    .actions {
+      font-size: 0.87rem;
+      margin-top: 2svh;
+      gap: 1.38em;
+    }
+    .home-socials {
+      --icon-size: 1.31rem;
+      --icon-space: 0.02em;
+    }
+    .invite {
+      top: 74%;
+    }
+  }
+  @media (max-height: 570px) and (orientation: landscape) {
+    .launch {
+      height: max(100svh, 22.5rem);
+    }
+    #home {
+      min-height: 32rem;
+    }
+    .intro {
+      top: 50%;
+    }
+    p {
+      margin-top: 0.98rem;
+      font-size: 0.88rem;
+    }
+    .actions {
+      margin-top: 1rem;
+      font-size: 0.92rem;
+    }
+    .invite,
+    .explore {
+      display: none !important;
+    }
   }
 </style>

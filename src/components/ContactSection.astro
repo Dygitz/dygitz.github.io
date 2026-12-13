@@ -1,28 +1,75 @@
 ---
+import Mark from "./Mark.astro";
 import Arrow from "./Arrow.astro";
 import SocialLinks from "./SocialLinks.astro";
 import { contact } from "../data/contact";
 ---
 
 <footer id="contact" aria-labelledby="contact-title">
-  <img class="moon" src="/orbit/moonrise.webp" width="1586" height="992" loading="lazy" alt="" />
   <div class="contact-copy">
-    <h2 class="section-title" id="contact-title">Get in touch<span class="period">.</span></h2>
+    <h2 class="section-title" id="contact-title">
+      Get in touch
+      <span class="star">
+        <Mark />
+      </span>
+    </h2>
     <div class="email-row">
-      <a href={`mailto:${contact.email}`} id="email">{contact.email} <Arrow /></a>
-      <button type="button" id="copy-email" aria-label="Copy email address" title="Copy email address">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="24" height="24" aria-hidden="true">
-          <g class="copy"><rect width="12" height="13" x="9" y="8" rx="2.5"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h4"/></g>
-          <path class="check" d="m4 12 5 5L20 6"/>
+      <a href={`mailto:${contact.email}`} id="email">
+        {contact.email} <Arrow />
+      </a>
+      <button
+        type="button"
+        id="copy-email"
+        aria-label="Copy email address"
+        title="Copy email address"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          width="24"
+          height="24"
+          aria-hidden="true"
+        >
+          <g class="copy">
+            <rect width="12" height="13" x="9" y="8" rx="2.5" />
+            <path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h4" />
+          </g>
+          <path class="check" d="m4 12 5 5L20 6" />
         </svg>
       </button>
       <span role="status" id="copy-feedback"></span>
     </div>
     <SocialLinks />
   </div>
+  <button type="button" id="ping" class="button">
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.9"
+      stroke-linecap="round"
+    >
+      <path d="M8 16a6 6 0 0 1 0-8m8 0a6 6 0 0 1 0 8M5 19A10 10 0 0 1 5 5m14 0a10 10 0 0 1 0 14" />
+      <circle fill="currentColor" cx="12" cy="12" r="1" />
+    </svg>
+    <span aria-live="polite">Ping Earth</span>
+  </button>
   <div class="credits">
     <span>© Dominik Ritz {new Date().getFullYear()}</span>
-    <a href="#home">Back to top <span class="circle"><Arrow direction="up" /></span></a>
+    <a href="#home">
+      <span class="with-motion">Fly back up</span>
+      <span class="no-motion">Back to top</span>{" "}
+      <span class="circle">
+        <Arrow direction="up" />
+      </span>
+    </a>
   </div>
 </footer>
 
@@ -30,6 +77,7 @@ import { contact } from "../data/contact";
   const button = document.querySelector<HTMLButtonElement>("#copy-email")!;
   const email = document.querySelector<HTMLAnchorElement>("#email")!;
   const feedback = document.querySelector<HTMLElement>("#copy-feedback")!;
+  button.dataset.ready = "true";
   let timer = 0;
   button.addEventListener("click", async () => {
     clearTimeout(timer);
@@ -53,63 +101,108 @@ import { contact } from "../data/contact";
 
 <style>
   #contact {
-    --icon-size: clamp(2rem, 3.1vw, 3.7rem);
+    --icon-size: clamp(1.58rem, min(3.8svh, 2.95vw), 3.08rem);
     position: relative;
     isolation: isolate;
-    height: max(34rem, 100svh);
+    height: max(22rem, 100dvh);
     text-align: center;
     overflow: clip;
   }
-  .moon {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 71%;
-    mask-image: linear-gradient(transparent, black 18%);
+  :global(.flying[data-motion="on"]) .contact-copy {
+    transform: translateY(var(--descent-y, 0px));
+    opacity: var(--descent-a, 1);
   }
-  .contact-copy { position: absolute; inset: 20.8% 0 auto; }
-  h2 { font-size: min(9vw, 15svh); }
+  .contact-copy {
+    position: absolute;
+    inset: 18.95% 0 auto;
+    pointer-events: none;
+  }
+  h2 {
+    width: fit-content;
+    margin: auto;
+    font-size: min(8.83vw, 13.2svh);
+    text-wrap: nowrap;
+  }
+  .star {
+    display: inline-flex;
+    color: var(--accent);
+    font-size: 0.42em;
+    vertical-align: 0.62em;
+    margin-left: 0.24em;
+  }
+  #ping {
+    position: absolute;
+    left: 28.5%;
+    top: 47.4%;
+    translate: -50% -50%;
+    display: none;
+    gap: 0.66em;
+    font-size: clamp(0.85rem, 1vw, 1.31rem);
+    padding: 0.79em 1.25em;
+    background-color: #100f2b94;
+  }
+  #ping:hover {
+    background-color: var(--paper);
+  }
+  #ping svg {
+    color: var(--accent);
+  }
+  #ping:hover svg {
+    transform: none;
+  }
+  :global(.flying) #ping {
+    display: inline-flex;
+  }
   .email-row {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: .8em;
-    font-size: clamp(1.45rem, 2.55vw, 3rem);
-    margin: .83em 0 1.06em;
-    letter-spacing: -.015em;
+    gap: 0.8em;
+    font-size: clamp(1.25rem, min(2.23vw, 3.86svh), 3rem);
+    margin: 0.89em 0 1em;
+    letter-spacing: -0.015em;
     font-weight: 490;
   }
   #email {
     display: flex;
     align-items: center;
-    gap: .32em;
-    border-bottom: .065em solid;
+    gap: 0.32em;
+    border-bottom: 0.065em solid;
     transition: color 200ms;
   }
-  #email:hover { color: #ff9264; }
-  button {
+  #email:hover {
+    color: #ff9264;
+  }
+  #copy-email {
     display: grid;
     place-items: center;
     width: max(44px, 1.32em);
     aspect-ratio: 1;
     border: 1.5px solid;
-    border-radius: .35em;
+    border-radius: 0.35em;
     transition: color 200ms;
   }
-  button:hover, .copied { color: #ff9264; }
-  button svg { width: 62%; height: 62%; }
-  button:not(.copied) .check, .copied .copy { display: none; }
+  #copy-email:hover,
+  .copied {
+    color: #ff9264;
+  }
+  #copy-email svg {
+    width: 62%;
+    height: 62%;
+  }
+  button:not(.copied) .check,
+  .copied .copy {
+    display: none;
+  }
   #copy-feedback {
     position: absolute;
-    top: calc(100% + .3em);
-    font-size: clamp(.9rem, 1vw, 1.25rem);
+    top: calc(100% + 0.3em);
+    font-size: clamp(0.9rem, 1vw, 1.25rem);
     line-height: 1.2;
   }
-  .credits, .credits a {
+  .credits,
+  .credits a {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -121,17 +214,60 @@ import { contact } from "../data/contact";
     font-size: clamp(1rem, 1.32vw, 1.5rem);
     text-shadow: 0 1px 6px #03060f;
   }
-  @media (max-aspect-ratio: 9/10) {
-    h2 { font-size: 12.6vw; }
-    .contact-copy { top: 27%; }
-    .email-row { margin-block: 1.1em 1.55em; font-size: clamp(1.1rem, 5.5vw, 2rem); }
-    .moon { height: 84%; top: auto; }
-    .credits { font-size: .88rem; }
-    .credits a { gap: .6em; }
-    .circle { width: 38px; }
+  @media (max-aspect-ratio: 1/1) {
+    h2 {
+      font-size: min(13.5vw, 10svh);
+    }
+    .contact-copy {
+      top: 24%;
+    }
+    .email-row {
+      margin-block: 2.2svh 3.1svh;
+      font-size: clamp(1.03rem, 5.56vw, 2.15rem);
+      gap: 0.64em;
+    }
+    .credits {
+      font-size: 0.86rem;
+    }
+    .credits a {
+      gap: 0.6em;
+    }
+    .circle {
+      width: 38px;
+    }
+    #ping {
+      left: 26%;
+      top: 56.5%;
+      font-size: clamp(0.77rem, 3.2vw, 1.04rem);
+    }
   }
   @media (max-width: 365px) {
-    .credits { font-size: .78rem; }
-    .contact-copy { top: 24%; }
+    .credits {
+      font-size: 0.77rem;
+    }
+  }
+  @media (max-height: 580px) and (orientation: landscape) {
+    #contact {
+      --icon-size: 1.3rem;
+    }
+    h2 {
+      font-size: 11svh;
+    }
+    .email-row {
+      font-size: 1rem;
+      margin: 0.33em 0 0.68em;
+    }
+    .credits {
+      font-size: 0.77rem;
+      bottom: 0.36rem;
+    }
+    .credits .circle {
+      width: 32px;
+    }
+    #ping {
+      left: 22%;
+      top: 45%;
+      font-size: 0.8rem;
+    }
   }
 </style>

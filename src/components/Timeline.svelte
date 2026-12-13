@@ -2,25 +2,24 @@
   import { tick } from "svelte";
   import type { Job } from "../data/jobs";
   import { closeModalDialog, restoreDialogTrigger, showModalDialog } from "../lib/modalDialog";
-  import { getOrbitGeometry } from "../lib/timelineGeometry";
+  import { locate } from "../lib/flight/route";
   import "../styles/detail-modal.css";
 
   let { items }: { items: Job[] } = $props();
-  let orbit = $derived(getOrbitGeometry(items.length));
   let active = $state<number | null>(null);
   let job = $derived(active === null ? undefined : items[active]);
   let dialog: HTMLDialogElement;
   let trigger: HTMLButtonElement;
 
-  function planetPosition(index: number) {
-    const x = (index % 4) * 100 / 3;
-    const y = Math.floor(index / 4) % 2 * 100;
-    return `${x}% ${y}%`;
+  function visit(index: number) {
+    const detail = { index, point: locate(items[index].location) };
+    document.dispatchEvent(new CustomEvent("visit-job", { detail }));
   }
 
   async function openDetails(index: number, element: HTMLButtonElement) {
     trigger = element;
     active = index;
+    visit(index);
     await tick();
     showModalDialog(dialog);
   }
@@ -31,7 +30,6 @@
   }
 
   function focusWhenScrollable(element: HTMLElement) {
-    // Only add a tab stop when the description needs keyboard scrolling.
     const observer = new ResizeObserver(() => {
       if (element.scrollHeight > element.clientHeight) element.tabIndex = 0;
       else element.removeAttribute("tabindex");
@@ -41,48 +39,65 @@
   }
 </script>
 
-<div class="timeline">
-  <svg class="orbit" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true">
-    <path d={orbit.path} vector-effect="non-scaling-stroke" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="0.1 7"/>
-  </svg>
-  <ol>
-    {#each items as item, i}
-      <li>
-        <button
-          class="role"
-          type="button"
-          aria-haspopup="dialog"
-          onclick={event => openDetails(i, event.currentTarget)}
-        >
-          <span class="planet" style:background-position={planetPosition(i)} aria-hidden="true"></span>
-          <span class="company">{item.card?.company ?? item.company}</span>
-          <span class="position">{item.card?.title ?? item.title}</span>
-          <span class="date">{item.card?.date ?? item.dateRange}</span>
-          <span class="circle plus" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-              <path d="M12 3v18M3 12h18"/>
-            </svg>
-          </span>
-        </button>
-      </li>
-    {/each}
-  </ol>
-</div>
+<ol class="timeline">
+  {#each items as item, i}
+    <li>
+      <button
+        class="role"
+        type="button"
+        aria-haspopup="dialog"
+        data-site={item.location}
+        onpointerenter={(event) => {
+          if (event.pointerType !== "touch") visit(i);
+        }}
+        onfocus={() => visit(i)}
+        onclick={(event) => openDetails(i, event.currentTarget)}
+      >
+        <span class="company">{item.card?.company ?? item.company}</span>
+        <span class="position">{item.card?.title ?? item.title}</span>
+        <span class="date">{item.card?.date ?? item.dateRange}</span>
+        <span class="circle plus" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          >
+            <path d="M4 12h16M12 4v16" />
+          </svg>
+        </span>
+      </button>
+    </li>
+  {/each}
+</ol>
 
 <dialog
   bind:this={dialog}
   aria-labelledby="job-title"
   onclose={onClose}
-  onpointerdown={event => { if (event.target === dialog) closeModalDialog(dialog); }}
+  onpointerdown={(event) => {
+    if (event.target === dialog) closeModalDialog(dialog);
+  }}
 >
   {#if job && active !== null}
     <div class="job-heading">
-      <span class="planet" style:background-position={planetPosition(active)} aria-hidden="true"></span>
       <p class="job-date">{job.dateRange}</p>
       <h3 id="job-title">{job.company}</h3>
-      <button class="circle close" type="button" aria-label="Close job details" onclick={() => closeModalDialog(dialog)}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-          <path d="M5 5l14 14m0-14L5 19"/>
+      <button
+        class="circle close"
+        type="button"
+        aria-label="Close job details"
+        onclick={() => closeModalDialog(dialog)}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        >
+          <path d="M5 5l14 14M19 5 5 19" />
         </svg>
       </button>
     </div>
@@ -91,12 +106,16 @@
       {#if job.location}<p>{job.location}</p>{/if}
       {#if job.tagline}<p>{job.tagline}</p>{/if}
       {#if Array.isArray(job.description)}
-        <ul class="achievements">{#each job.description as line}<li>{line}</li>{/each}</ul>
+        <ul class="achievements">
+          {#each job.description as line}<li>{line}</li>{/each}
+        </ul>
       {:else if job.description}
         <p class="achievements">{job.description}</p>
       {/if}
       {#if job.skills?.length}
-        <ul class="skills" aria-label="Skills">{#each job.skills as skill}<li>{skill}</li>{/each}</ul>
+        <ul class="skills">
+          {#each job.skills as skill}<li>{skill}</li>{/each}
+        </ul>
       {/if}
     </article>
   {/if}
@@ -104,101 +123,73 @@
 
 <style>
   .timeline {
-    position: relative;
-    --planet: clamp(4rem, 6.8vw, 8rem);
-  }
-  .orbit {
-    position: absolute;
-    left: calc(var(--planet) * .35);
-    width: calc(var(--planet) * .3);
-    height: 100%;
-    color: #cbcfe2;
-    pointer-events: none;
-    mask-image: linear-gradient(transparent, black 7%, black 93%, transparent);
+    border-bottom: 1px solid var(--line);
   }
   .role {
-    position: relative;
     display: grid;
-    grid-template-columns: 11% 31% 1fr 19% auto;
+    column-gap: 1rem;
+    row-gap: 0.36rem;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
+    grid-template-areas: "company date more" "role date more";
+    border-top: 1px solid var(--line);
+    padding-block: clamp(1.5rem, 2.02vw, 2.75rem);
     width: 100%;
-    min-height: calc(var(--planet) * 1.045);
     text-align: left;
-    font-size: clamp(1rem, 1.58vw, 1.8rem);
-    font-weight: 430;
-    line-height: 1.25;
-    color: var(--silver);
-    letter-spacing: -.014em;
+    letter-spacing: -0.012em;
   }
-  li + li .role::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto var(--planet);
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--line) 10% 90%, transparent);
-  }
-  .planet {
-    position: relative;
-    display: block;
-    width: var(--planet);
-    aspect-ratio: 1;
-    background: url("/orbit/planets.webp") no-repeat;
-    background-size: 400% 200%;
-    mask-image: radial-gradient(closest-side, black 76%, transparent 100%);
-    transition: transform 500ms var(--ease-out), filter 350ms;
-  }
-  .role .planet { translate: -5.4% 0; }
-  li:nth-child(even) .planet { translate: 5.4% 0; }
   .company {
-    font-size: 1.42em;
-    color: var(--paper);
-    font-weight: 645;
-    letter-spacing: -.016em;
-    padding-right: .6em;
+    grid-area: company;
+    line-height: 1.05;
+    font: 675 clamp(1.45rem, 2.04vw, 2.72rem) / 1.11 var(--display);
+    letter-spacing: -0.048em;
+    transition: transform 0.29s var(--ease-out);
   }
-  .position { padding-right: .5rem; }
+  .position {
+    grid-area: role;
+    font-size: clamp(0.96rem, 1.16vw, 1.52rem);
+    color: var(--silver);
+    line-height: 1.32;
+  }
   .date {
-    font-family: var(--mono);
-    font-weight: 500;
-    font-size: .88em;
-    letter-spacing: -.03em;
+    grid-area: date;
+    font: 500 clamp(0.77rem, 0.94vw, 1.02rem) var(--mono);
+    color: #b7bfd1;
   }
   .plus {
-    color: var(--paper);
-    border-width: 1.3px;
+    grid-area: more;
+    width: clamp(2.3rem, 3vw, 3.4rem);
+    border-color: var(--line);
+  }
+  .role:is(:hover, :focus-visible) .company {
+    transform: translateX(0.17em);
+  }
+  .role:is(:hover, :focus-visible) .plus,
+  .role:global(.tracked) .plus {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--space);
   }
   .role:is(:hover, :focus-visible) .plus {
-    color: white;
-    background: var(--orange);
-    border-color: #ffa469;
-    box-shadow: 0 0 1.25em #ff530852;
-    transform: rotate(90deg);
+    transform: rotate(0.25turn);
   }
-  .role:is(:hover, :focus-visible) .planet {
-    transform: scale(1.19) rotate(-9deg);
-    filter: brightness(1.2);
+  .role:global(.tracked) .date {
+    color: #ff956d;
   }
-
-  @media (max-width: 1000px) {
-    .role { grid-template-columns: 11% 28% 1fr 20% auto; min-height: 6rem; }
-    .company { font-size: 1.24em; }
-    .date { font-size: .78em; }
-  }
-  @media (max-width: 760px) {
-    .timeline { --planet: clamp(3.1rem, 14vw, 4.5rem); }
+  @media (max-width: 1230px) {
     .role {
-      grid-template-columns: var(--planet) 1fr auto;
-      grid-template-rows: auto auto auto;
-      gap: .2rem clamp(.72rem, 3vw, 1.25rem);
-      padding-block: 1.25rem;
-      font-size: 1rem;
-      min-height: 7.65rem;
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "company more" "role more" "date more";
+      gap: 0.25rem 0.8rem;
     }
-    .role .planet { grid-column: 1; grid-row: 1 / 4; }
-    .company, .position, .date { grid-column: 2; padding: 0; }
-    .company { font-size: 1.38em; }
-    .position { font-size: .95em; text-wrap: pretty; }
-    .date { margin-top: .12rem; color: #a4b0c5; }
-    .plus { width: 36px; grid-column: 3; grid-row: 1 / 4; }
+    .date {
+      margin-top: 0.36rem;
+    }
+  }
+  @media (max-aspect-ratio: 1/1) and (min-width: 620px) {
+    .role {
+      grid-template-columns: 1fr auto auto;
+      grid-template-areas: "company date more" "role date more";
+    }
   }
 </style>

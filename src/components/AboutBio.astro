@@ -1,40 +1,57 @@
 <div class="bio">
   <p>
-    I’m a <strong>software engineer</strong> focused on AI and a 3B Software
-    Engineering student at the <a href="https://se-webring.xyz/" target="_blank"
-    rel="noopener noreferrer">University of Waterloo</a>.
+    I’m a <strong>software engineer</strong> focused on AI and a 3B Software Engineering student at
+    the{" "}
+    <a href="https://se-webring.xyz/" target="_blank" rel="noopener noreferrer">
+      University of Waterloo
+    </a>
+    .
   </p>
   <p>
-    I love digging into the unknown. That usually means catching up on AI research
-    on arXiv or working out how to make a robot navigate a busy campus.
+    At Carnegie Mellon, a teammate and I built a robot to deliver groceries across campus. I’m still
+    drawn to that question of how machines make sense of the world.
   </p>
   <p>
-    Outside of engineering, I like to cook, travel, hit the gym and play volleyball.
+    I like reading AI papers on arXiv, cooking, travelling, hitting the gym and playing volleyball.
   </p>
 </div>
 
 <style>
   .bio {
     display: grid;
-    gap: .98em;
+    gap: 0.98em;
     color: var(--silver);
-    font-size: clamp(1.16rem, 1.82vw, 2rem);
+    font-size: clamp(1.07rem, 1.51vw, 1.86rem);
     font-weight: 420;
     line-height: 1.45;
-    letter-spacing: -.008em;
+    letter-spacing: -0.008em;
     text-wrap: pretty;
   }
 
-  strong { color: var(--paper); font-weight: 650; }
+  strong {
+    color: var(--paper);
+    font-weight: 650;
+  }
   a {
     white-space: nowrap;
     color: #dde2ef;
-    text-decoration: underline var(--orange) .075em;
-    text-underline-offset: .22em;
+    text-decoration: underline var(--orange) 0.075em;
+    text-underline-offset: 0.22em;
     transition: color 180ms;
   }
-  a:hover { color: white; }
-  @media (max-aspect-ratio: 9/10) and (min-width: 761px) {
-    .bio { font-size: min(2.64vw, 1.6rem); }
+  a:hover {
+    color: white;
+  }
+  @media (max-aspect-ratio: 1/1) and (min-width: 761px) {
+    .bio {
+      font-size: min(2.64vw, 1.6rem);
+    }
+  }
+  @media (max-height: 570px) and (orientation: landscape) {
+    .bio {
+      font-size: clamp(0.91rem, 1.84vw, 1.02rem);
+      line-height: 1.35;
+      gap: 0.68em;
+    }
   }
 </style>

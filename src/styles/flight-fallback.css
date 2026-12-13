@@ -1,0 +1,117 @@
+/* These are first frames from the same WebGL scene. A browser with WebGL
+   only requests its opening pose, displayed while the textures load. */
+html:not(.flying) #space,
+html:not(.flying) .instruments {
+  visibility: hidden;
+}
+html:not(.flying) .instruments {
+  display: none;
+}
+html:not(.flying) .launch {
+  background: url("/flight/home.webp") 70% 55% / cover no-repeat;
+}
+html.simple .with-motion,
+html:not(.simple):not([data-motion="off"]) .no-motion {
+  display: none;
+}
+html[data-motion="off"] .with-motion {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  html:not(.flying) .launch {
+    background-image: url("/flight/home-tablet.webp");
+    background-position: 50% 68%;
+  }
+}
+@media (max-aspect-ratio: 3/5) {
+  html:not(.flying) .launch {
+    background: url("/flight/home-phone.webp") 50% 50% / 100% 100% no-repeat;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  html:not(.flying) .launch {
+    background-size: auto 100%;
+    background-position: 78% center;
+  }
+}
+
+/* The rest of these frames are only used if WebGL is unavailable. */
+html.simple #home {
+  min-height: 0;
+  height: auto;
+}
+html.simple :is(#about, #projects, #blindseer)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 51%;
+  height: 96svh;
+  background: var(--still) center center / contain no-repeat;
+  mask-image:
+    linear-gradient(transparent, #000 12%, #000 81%, transparent),
+    linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+html.simple #about {
+  --still: url("/flight/about.webp");
+}
+html.simple #experience {
+  padding-left: var(--gutter);
+  min-height: 0;
+  max-width: 79rem;
+  margin-inline: auto;
+}
+html.simple #experience .work {
+  clip-path: none;
+}
+html.simple .collection {
+  padding-top: 0;
+}
+html.simple #projects {
+  --still: url("/flight/projects.webp");
+}
+html.simple #projects::before {
+  right: 0;
+  left: auto;
+}
+html.simple #blindseer {
+  --still: url("/flight/blindseer.webp");
+}
+html.simple #contact {
+  background: url("/flight/contact.webp") 50% 80% / cover no-repeat;
+}
+html.simple #copy-email:not([data-ready]) {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  html.simple #contact {
+    background-image: url("/flight/contact-phone.webp");
+    background-size: 100% 100%;
+  }
+  html.simple :is(#about, #projects, #blindseer)::before {
+    top: 6svh;
+    width: 100%;
+    height: 47svh;
+    translate: 0 0;
+  }
+  html.simple #experience {
+    padding-top: calc(var(--header-height) + 1.4rem);
+  }
+}
+@media (scripting: none) {
+  #menu {
+    display: none;
+  }
+  #copy-email {
+    display: none;
+  }
+  .role .circle {
+    visibility: hidden;
+  }
+  .role {
+    cursor: default;
+  }
+}
