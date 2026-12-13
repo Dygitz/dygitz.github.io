@@ -37,6 +37,14 @@
     <span></span>
   </div>
 </div>
+<button
+  type="button"
+  id="probe-target"
+  class="grip"
+  aria-label="Call the satellite"
+  title="Call the satellite"
+  hidden
+></button>
 <div id="playback" role="group" aria-label="Guided flight" hidden>
   <button id="play" type="button" aria-label="Pause flight" title="Pause flight">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
@@ -133,6 +141,18 @@
   }
   #dish-target {
     cursor: pointer;
+  }
+  #probe-target {
+    position: fixed;
+    z-index: 3;
+    cursor: pointer;
+    aspect-ratio: auto;
+  }
+  #probe-target[aria-disabled="true"] {
+    pointer-events: none;
+  }
+  :global(html:not(.flying)) #probe-target {
+    display: none;
   }
   #pilot-target {
     z-index: 2;
@@ -299,7 +319,7 @@
   #motion {
     width: 44px;
   }
-  @media (max-width: 365px) {
+  @media (max-width: 384px) {
     :global(.site-header.scrolled) ~ .tools {
       left: calc(var(--edge) + 3.1rem);
     }
@@ -323,8 +343,11 @@
     }
   }
   @media (max-width: 390px) {
-    :global(.guided .site-header.scrolled) ~ .tools {
-      display: none;
+    #playback {
+      right: calc(var(--edge) - 0.56rem);
+    }
+    #playback input {
+      width: clamp(3rem, 100vw - 16.65rem, 24vw);
     }
   }
   #motion[aria-pressed="true"] .play,

@@ -193,6 +193,7 @@ import { contact } from "../data/contact";
   :global(.flying:not(.touched)) .invite {
     display: flex;
   }
+  :global(#probe-target[aria-disabled="true"] ~ main) .invite,
   :global(.site-header.scrolled ~ main) :is(.invite, .explore, .home-socials) {
     opacity: 0;
     visibility: hidden;
@@ -270,7 +271,7 @@ import { contact } from "../data/contact";
   }
   @media (max-height: 570px) and (orientation: landscape) {
     .launch {
-      height: max(100svh, 22.5rem);
+      height: max(100svh, 19.75rem);
     }
     #home {
       min-height: 32rem;
@@ -289,6 +290,22 @@ import { contact } from "../data/contact";
     .invite,
     .explore {
       display: none !important;
+    }
+  }
+  @media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) and (max-height: 890px) {
+    .intro {
+      top: max(var(--header-height), 12.5%);
+    }
+    p {
+      font-size: clamp(0.91rem, 2.75svh, 1.42rem);
+      margin-top: 2svh;
+    }
+    .actions {
+      font-size: clamp(0.91rem, 2.35svh, 1.2rem);
+      margin-top: 2svh;
+    }
+    .invite {
+      left: 81%;
     }
   }
 </style>

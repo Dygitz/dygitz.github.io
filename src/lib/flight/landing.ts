@@ -400,9 +400,9 @@ export function makeLanding(stage: Stage, invalidate: () => void) {
   let lastP = 0,
     age = 4,
     tilt = 0;
-  function send() {
+  let guided = false;
+  function transmitSignal() {
     gsap.killTweensOf(signal);
-    signal.phase = 0;
     if (document.documentElement.dataset.motion === "off") {
       signal.phase = 0.27;
       answer.textContent = "Echo received";
@@ -412,13 +412,18 @@ export function makeLanding(stage: Stage, invalidate: () => void) {
     answer.textContent = "Pinging…";
     gsap.to(signal, {
       phase: 1,
-      duration: 2.65,
+      duration: 2.65 * (1 - signal.phase),
       ease: "none",
       onUpdate: invalidate,
       onComplete() {
         answer.textContent = "Ping again";
       },
     });
+  }
+  function send() {
+    guided = false;
+    signal.phase = 0;
+    transmitSignal();
   }
   handle.addEventListener("click", send);
   ping.addEventListener("click", send);
@@ -429,6 +434,7 @@ export function makeLanding(stage: Stage, invalidate: () => void) {
     ground.visible = p > 5.42;
     if (!ground.visible) {
       if (lastP > 5.42) {
+        guided = false;
         gsap.killTweensOf(signal);
         signal.phase = 0;
         answer.textContent = "Ping Earth";
@@ -438,9 +444,14 @@ export function makeLanding(stage: Stage, invalidate: () => void) {
       return;
     }
     if (f.tour) {
+      if (!guided) gsap.killTweensOf(signal);
+      guided = true;
       signal.phase = f.tour.signal;
       const text = signal.phase === 1 ? "Ping again" : signal.phase > 0 ? "Pinging…" : "Ping Earth";
       if (answer.textContent !== text) answer.textContent = text;
+    } else if (guided) {
+      guided = false;
+      if (signal.phase > 0 && signal.phase < 1) transmitSignal();
     }
     if (!moving && gsap.isTweening(signal)) {
       gsap.killTweensOf(signal);

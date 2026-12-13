@@ -32,7 +32,7 @@ void main() {
   // Sun, limb and long strip lights slide across the curved glass as it tilts.
   float horizon = R.y + .76 + .26*R.x + .14*R.x*R.x;
   glass += vec3(.23,.44,.81) * exp(-abs(horizon)*27.) * (.23 + fresnel);
-  glass += vec3(.1,.19,.35) * smoothstep(.0,-.35,horizon) * .42;
+  glass += vec3(.1,.19,.35) * (1. - smoothstep(-.35,.0,horizon)) * .42;
   glass += vec3(.06,.23,.39) * fresnel;
   float sun = clamp(dot(R, normalize(vec3(-.88,.52,-.2))), 0.,1.);
   glass += vec3(1.,.6,.37) * (pow(sun,45.) * .68 + pow(sun,550.)*.9);
@@ -53,13 +53,13 @@ void main() {
   vec3 blue = mix(vec3(.07,.81,1.),vec3(1.,.56,.12),scan);
   float led = 1. - smoothstep(-.004,.006,eye);
   glass += blue * (led * .88 * pixels + exp(-abs(eye)*24.) * .33 + .22*exp(-length(p)*3.8));
-  glass += vec3(.42,.88,1.) * smoothstep(.002,-.036,eye) * (.77 + .22*p.y);
+  glass += vec3(.42,.88,1.) * (1. - smoothstep(-.036,.002,eye)) * (.77 + .22*p.y);
   // Smile and two dashes under each eye.
   vec2 m = uv - gaze*.7 + vec2(0.,.173);
   float smile = max(abs(length(vec2(m.x, m.y-.044)) - .122) - .013, max(abs(m.x) - .091,m.y+.021));
-  glass += blue * (.85 * smoothstep(.006,-.002,smile) + .37*exp(-abs(smile)*40.));
+  glass += blue * (.85 * (1. - smoothstep(-.002,.006,smile)) + .37*exp(-abs(smile)*40.));
   float cheek = capsule(vec2(p.y+.218,p.x-.17),.017,.046);
-  glass += vec3(.85,.2,.084)*(.48 + joy*.5) * smoothstep(.005,-.003,cheek);
+  glass += vec3(.85,.2,.084)*(.48 + joy*.5) * (1. - smoothstep(-.003,.005,cheek));
   glass += blue*.045*pow(max(0.,cos(uv.y*15.+time*2.)),12.);
   gl_FragColor = vec4(mix(shell,glass,smoothstep(.622,.636,panel)),1.);
 }

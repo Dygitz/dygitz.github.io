@@ -17,8 +17,10 @@ import {
   Vector3,
   type WebGLRenderer,
 } from "three";
-import { clamp, damp, glow, group, mix, PI, smooth, TAU, type Kit } from "./geometry";
+import { clamp, damp, glow, group, mix, PI, smooth, type Kit } from "./geometry";
 import { locations, track, type Place } from "./route";
+import { Spin } from "./spin";
+import type { ProbePose } from "./probe";
 import type { Frame } from "./stage";
 import fragment from "./globe.frag.glsl?raw";
 
@@ -141,26 +143,31 @@ export function makeGlobe(map: Texture, kit: Kit) {
   const sun = new Vector2();
   const { dot, ring } = signal(system, kit);
   const arcs = Object.values(locations)
-    .filter((site) => site !== locations.Waterloo)
+    .filter((site) => site !== locations.Waterloo && site !== locations.Remote)
     .map((site) => flightArc(locations.Waterloo, site));
   for (const { line, spark } of arcs) axis.add(line, spark);
   const label = document.querySelector<HTMLElement>("#globe-label")!;
   const pin = label.querySelector("span")!;
   const labelButton = document.querySelector<HTMLElement>("#globe-target")!;
-  let yaw = 0,
-    pitch = 0,
-    momentum = 0,
+  const rotationY = new Spin(5, 3.1);
+  let pitch = 0,
+    centeringPitch = false,
     lat = 43,
     lon = -80;
   let origin: Place | undefined;
   let radius = 0;
   const layout = { x: 0, y: 0, r: 0 };
 
-  function prepare(f: Frame) {
+  function home() {
+    rotationY.home();
+    centeringPitch = true;
+  }
+
+  function prepare(f: Frame, satellite?: ProbePose) {
     const { p, phone, aspect } = f;
     if (origin !== f.point) {
       origin = f.point;
-      yaw = pitch = momentum = 0;
+      home();
       pin.textContent = f.point.name;
     }
     const view = smooth(0, 0.97, p);
@@ -256,13 +263,17 @@ export function makeGlobe(map: Texture, kit: Kit) {
     lon = damp(lon, f.point.lon, 4.8, ease);
     const startAngle = 0.14 * Math.sin(f.time * 0.24);
     const rotation = mix(0.83 + startAngle, -lon * rad - 0.17, view);
-    if (f.moving) {
-      yaw += momentum * f.dt;
-      momentum *= Math.exp(-3.1 * f.dt);
-    } else momentum = 0;
+    rotationY.advance(f.dt, f.moving);
+    if (centeringPitch) {
+      pitch = f.moving ? damp(pitch, 0, 7, f.dt) : 0;
+      if (Math.abs(pitch) < 0.0001) {
+        pitch = 0;
+        centeringPitch = false;
+      }
+    }
     axis.rotation.set(
       mix(0.21, lat * rad + 0.04, view) + pitch,
-      rotation + yaw + gone * 2.35 + landing * 1.4,
+      rotation + rotationY.angle + gone * 2.35 + landing * 1.4,
       0.1 - 0.21 * view + f.roll * 0.55,
       "ZXY",
     );
@@ -273,18 +284,17 @@ export function makeGlobe(map: Texture, kit: Kit) {
       line.material.color.setHex(focus ? 0xff8541 : 0xb1daff);
       if (spark.visible) spark.position.copy(curve((f.time * 0.195 + destination.lat * 0.1) % 1));
     }
-    const location = locatePoint(
-      f.point,
-      f.point === locations.Remote ? 1.33 : 1.022,
-    ).applyQuaternion(axis.quaternion);
+    const remote = f.point === locations.Remote;
+    const relay = remote ? satellite : undefined;
+    const location = locatePoint(f.point, 1.022).applyQuaternion(axis.quaternion);
     dot.position.copy(location);
-    dot.visible = p > 0.73 && p < 3.245 && location.z > 0.13;
+    dot.visible = !remote && p > 0.73 && p < 3.245 && location.z > 0.13;
     ring.material.uniforms.phase.value = (f.time * 0.66) % 1;
-    const active = dot.visible && (!phone || p < 1.197 || (p > 1.66 && p < 3.21));
+    const active = (dot.visible || !!relay) && (!phone || p < 1.197 || (p > 1.66 && p < 3.21));
     label.hidden = !active;
     if (active) {
-      const left = clamp(layout.x + (location.x * radius) / aspect, 0.1, 0.87);
-      const up = layout.y - location.y * radius;
+      const left = relay?.x ?? clamp(layout.x + (location.x * radius) / aspect, 0.1, 0.87);
+      const up = relay?.y ?? layout.y - location.y * radius;
       label.style.transform = "translate3d(" + left * f.width + "px," + up * f.height + "px,0)";
       label.classList.toggle("flipped", left > (phone ? 0.57 : 0.32));
     }
@@ -310,17 +320,17 @@ export function makeGlobe(map: Texture, kit: Kit) {
     draw,
     layout,
     grab() {
-      momentum = 0;
+      centeringPitch = false;
+      rotationY.grab();
     },
     spin(dx: number, dy: number, dt: number, height: number) {
       const k = 1.11 / Math.max(80, radius * height);
-      yaw += dx * k;
+      rotationY.turn(dx * k, dt);
       pitch = clamp(pitch + dy * k, -1.75, 0.66);
-      momentum = mix(momentum, clamp((dx * k) / dt, -5, 5), 0.52);
     },
-    home() {
-      yaw %= TAU;
-      yaw = pitch = momentum = 0;
+    release(momentum: number) {
+      rotationY.release(momentum);
     },
+    home,
   };
 }

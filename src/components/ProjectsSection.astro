@@ -223,4 +223,25 @@ const projects = [
       gap: 1.2em;
     }
   }
+  @media (max-height: 410px) and (orientation: landscape) {
+    article {
+      padding-top: calc(var(--header-height) + 0.6rem);
+      padding-bottom: 0.6rem;
+    }
+    .description {
+      width: 46.5%;
+    }
+    p,
+    ul {
+      margin-block: 0.68em;
+    }
+    .project-links {
+      font-size: clamp(0.83rem, 2.2vw, 0.92rem);
+      margin-top: 0.7em;
+      gap: 0.85em;
+    }
+    button {
+      padding-inline: 0.81em;
+    }
+  }
 </style>

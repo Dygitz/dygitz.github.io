@@ -2,7 +2,6 @@
   import { tick } from "svelte";
   import type { Job } from "../data/jobs";
   import { closeModalDialog, restoreDialogTrigger, showModalDialog } from "../lib/modalDialog";
-  import { locate } from "../lib/flight/route";
   import "../styles/detail-modal.css";
 
   let { items }: { items: Job[] } = $props();
@@ -12,8 +11,7 @@
   let trigger: HTMLButtonElement;
 
   function visit(index: number) {
-    const detail = { index, point: locate(items[index].location) };
-    document.dispatchEvent(new CustomEvent("visit-job", { detail }));
+    document.dispatchEvent(new CustomEvent("visit-job", { detail: { index } }));
   }
 
   async function openDetails(index: number, element: HTMLButtonElement) {

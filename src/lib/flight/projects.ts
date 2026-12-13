@@ -6,6 +6,7 @@ import { handleDrag } from "./controls";
 import { makeCookd } from "./cookd";
 import { clamp, damp, smooth } from "./geometry";
 import { track } from "./route";
+import { Spin } from "./spin";
 import type { Stage, Frame } from "./stage";
 
 export function makeProjects(stage: Stage, invalidate: () => void) {
@@ -21,10 +22,9 @@ export function makeProjects(stage: Stage, invalidate: () => void) {
     button,
     phase: 0,
     on: false,
-    yaw: 0,
+    guided: false,
+    spin: new Spin(7, 4.3),
     tilt: 0,
-    flick: 0,
-    drag: false,
   }));
 
   function describe(view: (typeof views)[number]) {
@@ -32,20 +32,27 @@ export function makeProjects(stage: Stage, invalidate: () => void) {
     view.button.textContent = (view.on ? view.button.dataset.reset : view.button.dataset.play)!;
   }
 
-  function toggle(index: number) {
+  function settle(index: number) {
     const view = views[index];
-    view.on = !view.on;
-    describe(view);
+    view.guided = false;
     const motion = document.documentElement.dataset.motion === "on";
     gsap.killTweensOf(view);
-    if (motion) {
+    const remaining = Math.abs(+view.on - view.phase);
+    if (motion && remaining > 0) {
       gsap.to(view, {
-        phase: view.on ? 1 : 0,
-        duration: index === 0 ? 1.23 : 2.38,
+        phase: +view.on,
+        duration: (index === 0 ? 1.23 : 2.38) * Math.sqrt(remaining),
         ease: "power1.inOut",
         onUpdate: invalidate,
       });
     } else view.phase = +view.on;
+  }
+
+  function toggle(index: number) {
+    const view = views[index];
+    view.on = !view.on;
+    describe(view);
+    settle(index);
     invalidate();
   }
   actions.forEach((button, index) => button.addEventListener("click", () => toggle(index)));
@@ -53,21 +60,16 @@ export function makeProjects(stage: Stage, invalidate: () => void) {
     handle,
     {
       start() {
-        if (active >= 0) {
-          views[active].drag = true;
-          views[active].flick = 0;
-        }
+        views[active]?.spin.grab();
       },
       move(dx, dy, dt) {
-        if (active < 0) return;
         const view = views[active];
-        const rad = (dx * 5) / handle.offsetWidth;
-        view.yaw += rad;
+        if (!view?.spin.held) return;
+        view.spin.turn((dx * 5) / handle.offsetWidth, dt);
         view.tilt = clamp(view.tilt + (dy / handle.offsetWidth) * 2, -0.24, 0.446);
-        view.flick = clamp(rad / dt, -7, 7);
       },
-      end() {
-        views.forEach((v) => (v.drag = false));
+      end(momentum) {
+        for (const view of views) if (view.spin.held) view.spin.release(momentum);
       },
       tap() {
         if (active >= 0) toggle(active);
@@ -83,22 +85,28 @@ export function makeProjects(stage: Stage, invalidate: () => void) {
     handle.hidden = active < 0;
     for (const [index, view] of views.entries()) {
       if (f.tour) {
-        if (gsap.isTweening(view)) gsap.killTweensOf(view);
+        if (!view.guided) {
+          gsap.killTweensOf(view);
+          view.spin.home();
+        }
+        view.guided = true;
         view.phase = index === 0 ? f.tour.lift : f.tour.scan;
-        if (view.on !== view.phase >= 0.5) {
-          view.on = !view.on;
+        const on = view.phase >= 0.5;
+        if (view.on !== on) {
+          view.on = on;
           describe(view);
         }
-        view.yaw = damp(view.yaw % 6.2832, 0, 6, dt);
-        view.flick = 0;
+      } else if (view.guided) {
+        // A drag or exit can interrupt either action between its two poses.
+        // Ease to the pose already indicated by the button.
+        settle(index);
       }
       if (!moving && gsap.isTweening(view)) {
         gsap.killTweensOf(view);
         view.phase = +view.on;
       }
-      if (!view.drag && moving) {
-        view.yaw += view.flick * dt;
-        view.flick *= Math.exp(-dt * 4.3);
+      view.spin.advance(dt, moving);
+      if (!view.spin.held && moving) {
         view.tilt = damp(view.tilt, 0, 2.5, dt);
       }
     }
@@ -141,7 +149,7 @@ export function makeProjects(stage: Stage, invalidate: () => void) {
         time,
         supply,
         item.phase,
-        item.yaw + f.pointerX * 0.14,
+        item.spin.angle + f.pointerX * 0.14,
         item.tilt - f.pointerY * 0.058,
       );
       grip(0, x, y, size * 3.06);
@@ -179,7 +187,7 @@ export function makeProjects(stage: Stage, invalidate: () => void) {
         time,
         supply,
         item.phase,
-        item.yaw + f.pointerX * 0.15,
+        item.spin.angle + f.pointerX * 0.15,
         item.tilt - f.pointerY * 0.094,
       );
       grip(1, x, y, size * 4.49);

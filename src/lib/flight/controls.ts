@@ -1,11 +1,12 @@
 import { gsap } from "gsap";
 import { measurePath } from "./route";
+import { releaseMomentum } from "./spin";
 import { duration, sampleJourney, scrollPosition, stopsInTime, type Journey } from "./journey";
 
 type Drag = {
   start?(): void;
   move(x: number, y: number, dt: number): void;
-  end?(): void;
+  end?(momentum: number): void;
   tap(): void;
 };
 
@@ -34,11 +35,17 @@ export function handleDrag(button: HTMLButtonElement, actions: Drag, invalidate:
     finger.y = e.clientY;
     finger.t = e.timeStamp;
   });
-  button.addEventListener("lostpointercapture", () => {
+  function release(e: PointerEvent) {
+    if (e.pointerId !== finger?.id) return;
+    const momentum =
+      e.type === "pointerup" && dragged ? releaseMomentum(e.timeStamp - finger.t) : 0;
     finger = undefined;
-    actions.end?.();
+    actions.end?.(momentum);
     invalidate();
-  });
+  }
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", release);
+  button.addEventListener("lostpointercapture", release);
   button.addEventListener("click", (e) => {
     if (!e.detail || !dragged) actions.tap();
     invalidate();
@@ -70,6 +77,12 @@ export function navigation(enabled: () => boolean) {
   let resumeOnRelease = false;
 
   function playback(playing: boolean) {
+    // Seeking suppresses GSAP's completion callback. A release at the far
+    // edge should land the flight just like playing through the last frame.
+    if (playing && clock.seconds >= duration) {
+      exit();
+      return;
+    }
     play.setAttribute("aria-label", playing ? "Pause flight" : "Resume flight");
     play.title = play.getAttribute("aria-label")!;
     play.classList.toggle("playing", playing);
@@ -152,8 +165,7 @@ export function navigation(enabled: () => boolean) {
       return;
     }
     const focused = e.target as Element;
-    if (focused.closest("#playback") && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key))
-      return;
+    if (focused === scrubber) return;
     if (
       ["PageDown", "PageUp", "Home", "End", "ArrowUp", "ArrowDown", " "].includes(e.key) &&
       !(e.key === " " && focused.closest("button"))

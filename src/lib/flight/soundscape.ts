@@ -87,7 +87,11 @@ function synthesizer() {
     },
     action(which: Element) {
       if (which.closest("#ping,#dish-target")) ping();
-      else if (which.closest('[data-action="0"],#object-target') && lastP < 4.5) lift();
+      else if (which.closest("#probe-target")) {
+        note(739.99, 0, 0.32, 0.043, 1.33);
+        note(987.77, 0.12, 0.52, 0.032);
+        note(329.63, 1.54, 1.18, 0.039, 0.53);
+      } else if (which.closest('[data-action="0"],#object-target') && lastP < 4.5) lift();
       else if (which.closest('[data-action="1"],#object-target')) scan();
       else if (which.closest("#pilot-target,#sound")) chirp();
       else if (which.closest("button,a")) note(659.25, 0, 0.23, 0.033);
@@ -125,12 +129,13 @@ function synthesizer() {
   };
 }
 
-export function makeSoundscape() {
+export function makeSoundscape(canvas: HTMLCanvasElement) {
   const button = document.querySelector<HTMLButtonElement>("#sound")!;
   const state = document.getElementById("sound-state")!;
   let audio: ReturnType<typeof synthesizer> | undefined;
   let enabled = false;
-  const audible = () => enabled && !document.hidden;
+  let available = true;
+  const audible = () => enabled && available && !document.hidden;
   if (!window.AudioContext) button.hidden = true;
   button.addEventListener("click", () => {
     try {
@@ -144,7 +149,18 @@ export function makeSoundscape() {
       button.hidden = true;
     }
   });
-  document.addEventListener("visibilitychange", () => audio?.enabled(audible()));
+  function sync() {
+    audio?.enabled(audible());
+  }
+  document.addEventListener("visibilitychange", sync);
+  canvas.addEventListener("webglcontextlost", () => {
+    available = false;
+    sync();
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    available = true;
+    sync();
+  });
   document.addEventListener("click", (e) => {
     if (audible()) audio?.action(e.target as Element);
   });

@@ -19,7 +19,7 @@ import { randomStream, smooth } from "./geometry";
 import type { Frame } from "./stage";
 import skyFragment from "./sky.frag.glsl?raw";
 
-export function makeSky(noise: Texture) {
+export function makeSky(noise: Texture, canvas: HTMLCanvasElement) {
   noise.wrapS = noise.wrapT = RepeatWrapping;
   const scene = new Scene();
   const lens = new OrthographicCamera(-1, 1, 1, -1, 0, 4);
@@ -65,6 +65,9 @@ export function makeSky(noise: Texture) {
     lastP = -1,
     lastX = 0,
     lastY = 0;
+  canvas.addEventListener("webglcontextrestored", () => {
+    lastP = -1;
+  });
   const rand = randomStream(7812);
   const count = 3730;
   const data = new Float32Array(count * 3);

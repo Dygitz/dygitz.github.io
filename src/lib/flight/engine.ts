@@ -2,13 +2,15 @@ import { TextureLoader, WebGLRenderer } from "three";
 import { toggleMotion, watchMotion } from "../motion";
 import { makeCorridor } from "./corridor";
 import { makeProjects } from "./projects";
+import { makeProbe } from "./probe";
 import { makeLanding } from "./landing";
 import { makeLogbook } from "./logbook";
 import { makeFlightPath } from "./flightPath";
 import { makeGlobe } from "./globe";
 import { clamp, damp, enamel, makeGlow, smooth } from "./geometry";
 import { handleDrag, navigation } from "./controls";
-import { locations, measureCamera, measurePath, readPath, type Place } from "./route";
+import { scrollPosition } from "./journey";
+import { chapters, locations, measureCamera, measurePath, readPath, type Place } from "./route";
 import { makeSoundscape } from "./soundscape";
 import { makeSurface } from "./surface";
 import { makeSky } from "./sky";
@@ -17,9 +19,20 @@ import { Stage, type Frame } from "./stage";
 const root = document.documentElement;
 const button = (id: string) => document.getElementById(id) as HTMLButtonElement;
 
+// The still layout omits the space reserved for flying between sections.
+// Preserve the reader's place even if they scroll while the GPU is offline.
+function switchLayout(still: boolean) {
+  const positions = () =>
+    chapters.map((id) => document.getElementById(id)!.getBoundingClientRect().top + scrollY);
+  const at = readPath(scrollY, positions());
+  if (still) root.classList.remove("flying");
+  root.classList.toggle("simple", still);
+  window.scrollTo(0, scrollPosition(at, positions()));
+}
+
 export async function boot() {
   let moving = false;
-  const navigationState = navigation(() => moving);
+  const navigationState = navigation(() => moving && root.classList.contains("flying"));
   button("motion").addEventListener("click", toggleMotion);
   watchMotion((value) => {
     moving = value;
@@ -34,8 +47,7 @@ export async function boot() {
   const canvas = document.querySelector<HTMLCanvasElement>("#space")!;
   function showStill() {
     navigationState.stop();
-    root.classList.remove("flying");
-    root.classList.add("simple");
+    switchLayout(true);
     for (const element of document.querySelectorAll<HTMLElement>(
       ".launch,.contact-copy,#experience .work",
     )) {
@@ -77,10 +89,11 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
   );
   const kit = { paint: enamel(), light: makeGlow() };
   const stage = new Stage(kit);
-  const sky = makeSky(noise);
+  const sky = makeSky(noise, renderer.domElement);
   const surface = makeSurface(renderer);
-  const sound = makeSoundscape();
+  const sound = makeSoundscape(renderer.domElement);
   const earth = makeGlobe(map, kit);
+  const probe = makeProbe(stage);
   const path = makeFlightPath(stage);
   const corridor = makeCorridor(stage, noise);
   const canvas = renderer.domElement;
@@ -152,6 +165,7 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
       move(dx, dy, dt) {
         earth.spin(dx, dy, dt, height);
       },
+      end: earth.release,
       tap: earth.home,
     },
     invalidate,
@@ -199,9 +213,10 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
       boost: moving ? Math.min(1, rig.flight * (0.18 + speed) + speed * 0.4) : 0,
     };
     sound(f);
-    const sun = earth.prepare(f);
     stage.fly(f);
-    path.update(f, getProjects(p > 3.2)?.(f));
+    const satellite = probe(f);
+    const sun = earth.prepare(f, satellite);
+    path.update(f, getProjects(p > 3.2)?.(f), satellite);
     corridor(f);
     getLanding(p > 5)?.(f, earth.layout);
     work.style.opacity = String(!moving || f.phone ? 1 : 1 - smooth(3.285, 3.397, p));
@@ -237,7 +252,7 @@ async function initialise(renderer: WebGLRenderer, navigationState: ReturnType<t
     if (moving) invalidate();
   }
   canvas.addEventListener("webglcontextrestored", () => {
-    root.classList.remove("simple");
+    switchLayout(false);
     resize();
   });
   new ResizeObserver(resize).observe(document.body);
